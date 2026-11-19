@@ -1,0 +1,18 @@
+.canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  // Pointer gestures (pan, pinch) are handled by the engine, not by the browser.
+  touch-action: none;
+  image-rendering: pixelated;
+  cursor: grab;
+
+  &[data-dragging='true'] {
+    cursor: grabbing;
+  }
+
+  &:focus-visible {
+    outline: 3px solid var(--color-focus);
+    outline-offset: -6px;
+  }
+}

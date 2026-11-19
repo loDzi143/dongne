@@ -1,0 +1,17 @@
+// Galmuri11 — Korean pixel font by Lee Minseo, SIL OFL 1.1 (see src/assets/fonts/Galmuri-OFL.md).
+// Pretendard is imported from its npm package in main.tsx (dynamic unicode-range subsets).
+@font-face {
+  font-family: 'Galmuri11';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('@/assets/fonts/Galmuri11.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Galmuri11';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('@/assets/fonts/Galmuri11-Bold.woff2') format('woff2');
+}

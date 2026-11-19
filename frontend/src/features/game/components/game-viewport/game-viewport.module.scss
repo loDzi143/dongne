@@ -1,0 +1,94 @@
+@use '@/styles/mixins' as *;
+@use '@/styles/breakpoints' as *;
+
+.viewport {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--color-surface-sunken);
+
+  // On larger screens the map sits in a thick pixel window frame.
+  @include medium-up {
+    margin: var(--frame-thick);
+    @include pixel-frame(var(--frame-thick));
+  }
+
+  @include compact-only {
+    box-shadow: 0 calc(-1 * var(--frame-thin)) 0 0 var(--color-outline);
+    margin-top: var(--frame-thin);
+  }
+}
+
+.host {
+  position: absolute;
+  inset: 0;
+}
+
+.controls {
+  position: absolute;
+  right: var(--space-3);
+  bottom: var(--space-3);
+}
+
+.hint {
+  position: absolute;
+  top: var(--space-3);
+  left: var(--space-3);
+  max-width: calc(100% - var(--space-6));
+  margin: var(--frame-thin);
+  padding: var(--space-1) var(--space-2);
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  pointer-events: none;
+  @include pixel-frame(var(--frame-thin));
+}
+
+.loading {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  pointer-events: none;
+}
+
+.loadingKo {
+  @include pixel-type(var(--text-pixel-lg));
+  color: var(--color-text);
+
+  @include motion-safe {
+    animation: blink 1.2s var(--ease-step) infinite;
+  }
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0.4;
+  }
+}
+
+.notice {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(360px, calc(100% - var(--space-8)));
+  padding: var(--space-4);
+  background: var(--color-surface-raised);
+  transform: translate(-50%, -50%);
+  font-size: var(--text-sm);
+  @include pixel-frame(var(--frame-thick));
+}
+
+.noticeTitle {
+  margin-bottom: var(--space-1);
+  font-size: var(--text-md);
+  font-weight: 700;
+}

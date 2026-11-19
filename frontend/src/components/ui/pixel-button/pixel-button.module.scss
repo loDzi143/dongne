@@ -1,0 +1,67 @@
+@use '@/styles/mixins' as *;
+
+.button {
+  --button-bg: var(--color-surface-raised);
+  --button-fg: var(--color-text);
+  --button-ledge: var(--color-ledge);
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--touch-target);
+  min-width: var(--touch-target);
+  margin: var(--frame-thin);
+  padding: var(--space-2) var(--space-4) calc(var(--space-2) + var(--frame-thin) * 2);
+  border: 0;
+  border-radius: 0;
+  background: var(--button-bg);
+  color: var(--button-fg);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  line-height: var(--leading-tight);
+  cursor: pointer;
+  user-select: none;
+  touch-action: manipulation;
+  @include pixel-raised(var(--frame-thin), var(--color-outline), var(--button-ledge));
+
+  &:hover {
+    --button-bg: var(--color-surface);
+  }
+
+  // Pressing moves the face down onto its ledge, like a physical key.
+  &:active:not(:disabled) {
+    padding-top: calc(var(--space-2) + var(--frame-thin) * 2);
+    padding-bottom: var(--space-2);
+    @include pixel-frame(var(--frame-thin));
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    color: var(--color-text-muted);
+    opacity: 0.55;
+  }
+}
+
+.primary {
+  --button-bg: var(--color-brick);
+  --button-fg: var(--color-brick-ink);
+  --button-ledge: var(--color-brick-ledge);
+
+  &:hover {
+    --button-bg: var(--color-brick);
+    filter: brightness(1.08);
+  }
+}
+
+.iconOnly {
+  padding-inline: var(--space-2);
+}
+
+.label {
+  white-space: nowrap;
+}
+
+.link {
+  text-decoration: none;
+}

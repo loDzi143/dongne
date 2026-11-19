@@ -1,0 +1,54 @@
+@use '@/styles/mixins' as *;
+
+.sign {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: var(--frame-thin);
+  padding: var(--frame-thin);
+  background: var(--color-sign);
+  color: var(--color-sign-ink);
+  @include pixel-frame(var(--frame-thin));
+}
+
+// The thin white inner border real plates have.
+.plate {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-2);
+  box-shadow: inset 0 0 0 var(--frame-thin) currentColor;
+}
+
+.ko {
+  @include pixel-type(var(--text-pixel));
+  font-weight: 700;
+}
+
+.en {
+  font-family: var(--font-body);
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1;
+  opacity: 0.85;
+}
+
+.arrow {
+  flex: none;
+  margin-inline-end: var(--space-1);
+}
+
+.lg {
+  .plate {
+    padding: var(--space-2) var(--space-3);
+  }
+
+  .ko {
+    font-size: var(--text-pixel-lg);
+  }
+
+  .en {
+    font-size: var(--text-xs);
+  }
+}

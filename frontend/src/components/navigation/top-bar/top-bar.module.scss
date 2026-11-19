@@ -1,0 +1,77 @@
+@use '@/styles/mixins' as *;
+@use '@/styles/breakpoints' as *;
+
+.topBar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+  min-height: var(--top-bar-height);
+  padding: calc(var(--safe-top) + var(--space-2)) calc(var(--safe-right) + var(--space-3))
+    var(--space-2) calc(var(--safe-left) + var(--space-3));
+
+  @include compact-only {
+    gap: var(--space-3);
+    min-height: auto;
+    padding-bottom: var(--space-1);
+  }
+}
+
+.brand {
+  display: inline-flex;
+  flex: none;
+  text-decoration: none;
+
+  &:focus-visible {
+    outline-offset: 2px;
+  }
+}
+
+.nav {
+  // Phones navigate with the bottom tab bar instead.
+  @include compact-only {
+    display: none;
+  }
+}
+
+.list {
+  display: flex;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--touch-target);
+  padding: 0 var(--space-3);
+  border: 0;
+  background: transparent;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+
+  &:hover {
+    color: var(--color-text);
+  }
+}
+
+// Active item sits on a pixel "ground tile".
+.active {
+  margin: var(--frame-thin);
+  background: var(--color-surface-raised);
+  color: var(--color-text);
+  @include pixel-frame(var(--frame-thin));
+
+  svg {
+    color: var(--color-brick);
+  }
+}
+
+.clock {
+  margin-left: auto;
+}

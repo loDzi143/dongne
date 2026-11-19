@@ -1,0 +1,112 @@
+// Design tokens. Components only ever use these custom properties, never raw values,
+// so light/dark (and future themes) are a matter of redefining this file.
+//
+// Palette, taken from a Seoul back street:
+//   sign blue  — the blue road-name plates on every corner
+//   brick      — red-brick villas (빌라)
+//   roof green — rooftops painted with green waterproofing
+//   lamp amber — sodium street lights; used for focus and "you are here"
+//   concrete   — the grey that holds it all together
+
+@mixin light-theme {
+  color-scheme: light;
+
+  --color-app-bg: #c9d3d6;
+  --color-surface: #eef2f1;
+  --color-surface-raised: #ffffff;
+  --color-surface-sunken: #dce3e2;
+  --color-outline: #29243d;
+  --color-ledge: #b9c3c5;
+  --color-text: #29243d;
+  --color-text-muted: #5b5672;
+  --color-sign: #1d4f9f;
+  --color-sign-ink: #ffffff;
+  --color-brick: #b14f39;
+  --color-brick-ledge: #7e3424;
+  --color-brick-ink: #ffffff;
+  --color-roof: #3c8a5e;
+  --color-lamp: #e9a62c;
+  --color-focus: #e9a62c;
+  --color-scrim: rgb(41 36 61 / 0.32);
+}
+
+@mixin dark-theme {
+  color-scheme: dark;
+
+  --color-app-bg: #15132a;
+  --color-surface: #221e3a;
+  --color-surface-raised: #2d2850;
+  --color-surface-sunken: #1a1730;
+  --color-outline: #4b4474;
+  --color-ledge: #17142b;
+  --color-text: #ece8f6;
+  --color-text-muted: #a7a1c2;
+  --color-sign: #2a62c4;
+  --color-sign-ink: #ffffff;
+  --color-brick: #c9644b;
+  --color-brick-ledge: #8a3d2b;
+  --color-brick-ink: #ffffff;
+  --color-roof: #5bb683;
+  --color-lamp: #ffc65a;
+  --color-focus: #ffc65a;
+  --color-scrim: rgb(7 6 15 / 0.5);
+}
+
+:root {
+  // Typography. Pixel face for signage and HUD numbers; Pretendard for everything people read.
+  --font-pixel: 'Galmuri11', 'Pretendard Variable', ui-monospace, monospace;
+  --font-body:
+    'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui,
+    'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+
+  // Galmuri11 is drawn on a 12px grid: only use whole multiples of it.
+  --text-pixel: 12px;
+  --text-pixel-lg: 24px;
+  --text-xs: 12px;
+  --text-sm: 14px;
+  --text-md: 16px;
+  --text-lg: 18px;
+  --text-xl: 24px;
+  --leading-tight: 1.25;
+  --leading-body: 1.5;
+
+  // Spacing follows a 4px grid (one art pixel at 4× zoom).
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+
+  --frame-thin: 2px;
+  --frame-thick: 4px;
+
+  --touch-target: 44px;
+  --top-bar-height: 64px;
+  --tab-bar-height: 64px;
+  --panel-width: 340px;
+
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+
+  --ease-step: steps(4, end);
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --duration-fast: 120ms;
+  --duration-panel: 220ms;
+
+  @include light-theme;
+}
+
+// Follow the OS unless the app explicitly picked a theme.
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    @include dark-theme;
+  }
+}
+
+:root[data-theme='dark'] {
+  @include dark-theme;
+}

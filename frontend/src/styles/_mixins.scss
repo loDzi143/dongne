@@ -1,0 +1,51 @@
+// Pixel-art primitives shared by components.
+
+// A frame with notched (stepped) corners, drawn outside the element's box.
+// Width is a multiple of the art pixel so it matches the canvas grid.
+@mixin pixel-frame($w: 2px, $color: var(--color-outline)) {
+  box-shadow:
+    0 calc(-1 * #{$w}) 0 0 $color,
+    0 $w 0 0 $color,
+    calc(-1 * #{$w}) 0 0 0 $color,
+    $w 0 0 0 $color;
+}
+
+// Same frame plus a solid "ledge" under the element: the raised look of game keys.
+@mixin pixel-raised($w: 2px, $color: var(--color-outline), $ledge: var(--color-ledge)) {
+  box-shadow:
+    0 calc(-1 * #{$w}) 0 0 $color,
+    0 $w 0 0 $color,
+    calc(-1 * #{$w}) 0 0 0 $color,
+    $w 0 0 0 $color,
+    inset 0 calc(-2 * #{$w}) 0 0 $ledge;
+}
+
+@mixin focus-ring {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 4px;
+}
+
+@mixin pixel-type($size: var(--text-pixel)) {
+  font-family: var(--font-pixel);
+  font-size: $size;
+  line-height: 1;
+  letter-spacing: 0;
+  // Pixel fonts must not be smoothed into blur.
+  -webkit-font-smoothing: none;
+  font-smooth: never;
+}
+
+@mixin visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@mixin motion-safe {
+  @media (prefers-reduced-motion: no-preference) {
+    @content;
+  }
+}
