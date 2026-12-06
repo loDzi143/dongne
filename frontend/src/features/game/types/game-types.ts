@@ -1,3 +1,5 @@
+import type { TiledMapSource } from '@/features/game/world/map/tiled/tiled-types';
+
 export interface Size {
   width: number;
   height: number;
@@ -26,6 +28,8 @@ export interface WorldConfig {
 
 export interface GameEngineOptions {
   world: WorldConfig;
+  /** The Tiled map drawn in the world. Its size must match `world`. */
+  map: TiledMapSource;
   palette: WorldPalette;
   showGrid: boolean;
   debug: boolean;

@@ -11,7 +11,7 @@ const HOME_DISTRICT: LocationSummary = {
   nameKo: appConfig.district.nameKo,
   nameEn: appConfig.district.nameEn,
   description:
-    'Your neighbourhood is still an empty lot. Cafés, shops and homes will be built here, and each one will have someone to talk to.',
+    'A quiet block of red-brick villas and back alleys. There is a cafe, a 7-Eleven and a small hotel; soon each will have someone to talk to.',
 };
 
 const SECTIONS: readonly SidePanelSection[] = [
@@ -30,9 +30,10 @@ const SECTIONS: readonly SidePanelSection[] = [
 ];
 
 export function HomeRoute() {
+  const { showChrome } = appConfig.layout;
   return (
-    <AppShell panel={<SidePanel sections={SECTIONS} />}>
-      <GameViewport />
+    <AppShell chrome={showChrome} panel={<SidePanel sections={SECTIONS} />}>
+      <GameViewport chrome={showChrome} />
     </AppShell>
   );
 }

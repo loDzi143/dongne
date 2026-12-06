@@ -21,6 +21,13 @@
   }
 }
 
+// Map-only layout: no window frame, the canvas runs to the screen edges.
+// Declared after .viewport, so it wins over its breakpoint rules at equal specificity.
+.bare {
+  margin: 0;
+  box-shadow: none;
+}
+
 .host {
   position: absolute;
   inset: 0;
@@ -28,8 +35,8 @@
 
 .controls {
   position: absolute;
-  right: var(--space-3);
-  bottom: var(--space-3);
+  right: calc(var(--space-3) + var(--safe-right));
+  bottom: calc(var(--space-3) + var(--safe-bottom));
 }
 
 .hint {

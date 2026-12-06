@@ -4,11 +4,28 @@ import { clamp, snapToDevicePixel } from '@/utils/math';
 export interface CameraOptions {
   /** World size in world pixels. */
   worldSize: Size;
-  /** Smallest/largest zoom in CSS pixels per world pixel. */
+  /**
+   * Smallest/largest zoom in CSS pixels per world pixel. Below one device pixel per world
+   * pixel the zoom moves in exact 1/k steps, so the art is sampled on a regular grid.
+   */
   minScale: number;
   maxScale: number;
-  /** How many world pixels should fit across the viewport's shorter side by default. */
-  preferredVisibleWorldPixels: number;
+}
+
+/** Valid device levels are whole numbers ≥ 1, or 1/k below that. */
+function levelAtMost(deviceScale: number): number {
+  if (deviceScale >= 1) return Math.floor(deviceScale);
+  return 1 / Math.ceil(1 / deviceScale);
+}
+
+function levelAtLeast(deviceScale: number): number {
+  if (deviceScale >= 1) return Math.ceil(deviceScale);
+  return 1 / Math.max(1, Math.floor(1 / deviceScale));
+}
+
+function nearestLevel(deviceScale: number): number {
+  if (deviceScale >= 1) return Math.round(deviceScale);
+  return 1 / Math.max(1, Math.round(1 / deviceScale));
 }
 
 export interface CameraTransform {
@@ -20,9 +37,9 @@ export interface CameraTransform {
 /**
  * Pure 2D camera for pixel art. Knows nothing about PixiJS so it can be unit tested.
  *
- * Zoom is stored as an integer *device-pixel* level: one world pixel always covers a whole
- * number of physical pixels, so pixel art never shimmers or gets uneven pixel widths —
- * even on 1.5× or 2.625× displays.
+ * Zoom is stored as a *device-pixel* level: one world pixel always covers a whole number of
+ * physical pixels (or exactly 1/2, 1/3… of one when zoomed far out), so pixel art never
+ * shimmers or gets uneven pixel widths — even on 1.5× or 2.625× displays.
  */
 export class Camera {
   /** World-space point shown at the viewport centre. */
@@ -55,11 +72,11 @@ export class Camera {
   }
 
   private get minLevel(): number {
-    return Math.max(1, Math.ceil(this.options.minScale * this.resolution));
+    return levelAtLeast(this.options.minScale * this.resolution);
   }
 
   private get maxLevel(): number {
-    return Math.max(this.minLevel, Math.floor(this.options.maxScale * this.resolution));
+    return Math.max(this.minLevel, levelAtMost(this.options.maxScale * this.resolution));
   }
 
   /** Zoom step in device levels: one CSS-pixel step regardless of display density. */
@@ -77,12 +94,23 @@ export class Camera {
     return previousScale !== this.scale;
   }
 
-  /** Zoom level that shows roughly `preferredVisibleWorldPixels` across the shorter side. */
+  /** The largest level at which the whole world fits inside the viewport. */
   fitLevel(): number {
-    const shortSide = Math.min(this.viewport.width, this.viewport.height);
-    if (shortSide <= 0) return this.minLevel;
-    const cssScale = shortSide / this.options.preferredVisibleWorldPixels;
-    return clamp(Math.round(cssScale * this.resolution), this.minLevel, this.maxLevel);
+    const { width, height } = this.options.worldSize;
+    if (this.viewport.width <= 0 || this.viewport.height <= 0) return this.minLevel;
+    const cssScale = Math.min(this.viewport.width / width, this.viewport.height / height);
+    return clamp(levelAtMost(cssScale * this.resolution), this.minLevel, this.maxLevel);
+  }
+
+  /** Shows the whole world, centred. Returns true if the zoom changed. */
+  fit(): boolean {
+    const previousLevel = this.level;
+    this.level = this.fitLevel();
+    this.centerOn({
+      x: this.options.worldSize.width / 2,
+      y: this.options.worldSize.height / 2,
+    });
+    return previousLevel !== this.level;
   }
 
   panBy(screenDx: number, screenDy: number): void {
@@ -100,12 +128,16 @@ export class Camera {
 
   /** Steps zoom by `steps` (positive = in) keeping `anchor` (screen px) fixed. Returns true if changed. */
   zoomBy(steps: number, anchor?: Point): boolean {
-    return this.setLevel(this.level + steps * this.levelStep, anchor);
+    let level = this.level;
+    for (let i = 0; i < Math.abs(steps); i += 1) {
+      level = steps > 0 ? this.stepUp(level) : this.stepDown(level);
+    }
+    return this.setLevel(level, anchor);
   }
 
   /** Multiplies the zoom (e.g. from a pinch gesture), snapped to the nearest valid level. */
   zoomToScale(scale: number, anchor?: Point): boolean {
-    return this.setLevel(Math.round(scale * this.resolution), anchor);
+    return this.setLevel(nearestLevel(scale * this.resolution), anchor);
   }
 
   screenToWorld(screen: Point): Point {
@@ -113,6 +145,14 @@ export class Camera {
       x: this.center.x + (screen.x - this.viewport.width / 2) / this.scale,
       y: this.center.y + (screen.y - this.viewport.height / 2) / this.scale,
     };
+  }
+
+  /** The part of the world currently on screen, in world pixels. */
+  getViewRect(): { x: number; y: number; width: number; height: number } {
+    const { scale } = this;
+    const width = this.viewport.width / scale;
+    const height = this.viewport.height / scale;
+    return { x: this.center.x - width / 2, y: this.center.y - height / 2, width, height };
   }
 
   /** Transform for the world container: scale plus a device-pixel-aligned offset. */
@@ -123,6 +163,19 @@ export class Camera {
       x: snapToDevicePixel(this.viewport.width / 2 - this.center.x * scale, this.resolution),
       y: snapToDevicePixel(this.viewport.height / 2 - this.center.y * scale, this.resolution),
     };
+  }
+
+  private stepUp(level: number): number {
+    if (level < 1) return 1 / (Math.round(1 / level) - 1);
+    // From the fractional range, land on 1 CSS px first, then move in whole CSS pixels.
+    if (level < this.levelStep) return this.levelStep;
+    return level + this.levelStep;
+  }
+
+  private stepDown(level: number): number {
+    if (level <= 1) return 1 / (Math.round(1 / level) + 1);
+    if (level <= this.levelStep) return 1;
+    return level - this.levelStep;
   }
 
   private setLevel(level: number, anchor?: Point): boolean {

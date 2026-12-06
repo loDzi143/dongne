@@ -5,8 +5,14 @@ import { useSettingsStore } from '@/features/settings/stores/settings-store';
 
 import styles from './game-controls.module.scss';
 
+interface GameControlsProps {
+  engine: GameEngine;
+  /** Show the tile-grid toggle (a building/debug aid, hidden in the map-only layout). */
+  gridToggle?: boolean;
+}
+
 /** Camera controls for people without a wheel or pinch gesture (and for keyboard users). */
-export function GameControls({ engine }: { engine: GameEngine }) {
+export function GameControls({ engine, gridToggle = true }: GameControlsProps) {
   const zoom = useGameStore((state) => state.zoom);
   const showGrid = useSettingsStore((state) => state.showGrid);
   const setShowGrid = useSettingsStore((state) => state.setShowGrid);
@@ -37,20 +43,22 @@ export function GameControls({ engine }: { engine: GameEngine }) {
       <PixelButton
         iconOnly
         icon="recenter"
-        aria-label="Back to the centre"
+        aria-label="Show the whole map"
         onClick={() => {
           engine.resetView();
         }}
       />
-      <PixelButton
-        iconOnly
-        icon="grid"
-        aria-label="Tile grid"
-        aria-pressed={showGrid}
-        onClick={() => {
-          setShowGrid(!showGrid);
-        }}
-      />
+      {gridToggle && (
+        <PixelButton
+          iconOnly
+          icon="grid"
+          aria-label="Tile grid"
+          aria-pressed={showGrid}
+          onClick={() => {
+            setShowGrid(!showGrid);
+          }}
+        />
+      )}
     </div>
   );
 }

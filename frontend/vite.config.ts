@@ -20,9 +20,10 @@ export default defineConfig({
   },
   build: {
     target: 'es2022',
-    // PixiJS is large by nature (~200 kB gzip). It lives in its own lazily loaded chunk,
-    // so the warning threshold is raised just above it rather than silenced.
-    chunkSizeWarningLimit: 700,
+    // PixiJS is large by nature (~220 kB gzip with Assets and Text for the map and its labels).
+    // It lives in its own lazily loaded chunk, so the warning threshold is raised just above it
+    // rather than silenced.
+    chunkSizeWarningLimit: 760,
     rolldownOptions: {
       output: {
         codeSplitting: {

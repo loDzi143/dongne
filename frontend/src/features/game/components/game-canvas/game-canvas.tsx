@@ -8,6 +8,7 @@ import { createPixelArtRendererOptions } from '@/features/game/engine/renderer/r
 import { useGameEngine } from '@/features/game/hooks/use-game-engine';
 import { useGameStore } from '@/features/game/stores/game-store';
 import type { GameEngineOptions } from '@/features/game/types/game-types';
+import { DOTORI_DONG_MAP } from '@/features/game/world/map/dotori-dong';
 import { configurePixi } from '@/lib/pixi/configure-pixi';
 
 import styles from './game-canvas.module.scss';
@@ -16,7 +17,8 @@ configurePixi();
 
 interface GameCanvasProps {
   hostRef: RefObject<HTMLElement | null>;
-  initialOptions: Omit<GameEngineOptions, 'debug'>;
+  /** Options chosen by the UI; the map and debug flag are added here, inside the lazy chunk. */
+  initialOptions: Omit<GameEngineOptions, 'debug' | 'map'>;
   onEngineChange: (engine: GameEngine | null) => void;
 }
 
@@ -42,7 +44,7 @@ export function GameCanvas({ hostRef, initialOptions, onEngineChange }: GameCanv
     <Application className={styles.canvas} {...rendererOptions}>
       <EngineBridge
         hostRef={hostRef}
-        options={{ ...initialOptions, debug: env.engineDebug }}
+        options={{ ...initialOptions, map: DOTORI_DONG_MAP, debug: env.engineDebug }}
         onEngineChange={onEngineChange}
       />
     </Application>

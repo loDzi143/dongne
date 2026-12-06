@@ -1,0 +1,632 @@
+{
+ "type": "tileset",
+ "version": "1.10",
+ "tiledversion": "1.11.0",
+ "name": "dongne-buildings",
+ "tilewidth": 196,
+ "tileheight": 160,
+ "spacing": 0,
+ "margin": 0,
+ "columns": 0,
+ "tilecount": 34,
+ "grid": {
+  "orientation": "orthogonal",
+  "width": 1,
+  "height": 1
+ },
+ "objectalignment": "bottomleft",
+ "tiles": [
+  {
+   "id": 0,
+   "image": "dongne-buildings.png",
+   "imagewidth": 1024,
+   "imageheight": 470,
+   "x": 0,
+   "y": 0,
+   "width": 100,
+   "height": 80,
+   "type": "villa",
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "nw-villa-a"
+    }
+   ]
+  },
+  {
+   "id": 1,
+   "image": "dongne-buildings.png",
+   "imagewidth": 1024,
+   "imageheight": 470,
+   "x": 102,
+   "y": 0,
+   "width": 100,
+   "height": 64,
+   "type": "house",
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "nw-house-a"
+    }
+   ]
+  },
+  {
+   "id": 2,
+   "image": "dongne-buildings.png",
+   "imagewidth": 1024,
+   "imageheight": 470,
+   "x": 204,
+   "y": 0,
+   "width": 100,
+   "height": 96,
+   "type": "villa",
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "nw-villa-b"
+    }
+   ]
+  },
+  {
+   "id": 3,
+   "image": "dongne-buildings.png",
+   "imagewidth": 1024,
+   "imageheight": 470,
+   "x": 306,
+   "y": 0,
+   "width": 84,
+   "height": 80,
+   "type": "villa",
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "nw-villa-c"
+    }
+   ]
+  },
+  {
+   "id": 4,
+   "image": "dongne-buildings.png",
+   "imagewidth": 1024,
+   "imageheight": 470,
+   "x": 392,
+   "y": 0,
+   "width": 68,
+   "height": 80,
+   "type": "villa",
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "nw-villa-d"
+    }
+   ]
+  },
+  {
+   "id": 5,
+   "image": "dongne-buildings.png",
+   "imagewidth": 1024,
+   "imageheight": 470,
+   "x": 462,
+   "y": 0,
+   "width": 116,
+   "height": 96,
+   "type": "cafe",
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "cafe"
+    }
+   ]
+  },
+  {
+   "id": 6,
+   "image": "dongne-buildings.png",
+   "imagewidth": 1024,
+   "imageheight": 470,
+   "x": 580,
+   "y": 0,
+   "width": 100,
+   "height": 96,
+   "type": "villa",
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "nw-villa-e"
+    }
+   ]
+  },
+  {
+   "id": 7,
+   "image": "dongne-buildings.png",
+   "imagewidth": 1024,
+   "imageheight": 470,
+   "x": 682,
+   "y": 0,
+   "width": 84,
+   "height": 64,
+   "type": "house",
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "nw-house-b"
+    }
+   ]
+  },
+  {
+   "id": 8,
+   "image": "dongne-buildings.png",
+   "imagewidth": 1024,
+   "imageheight": 470,
+   "x": 768,
+   "y": 0,
+   "width": 148,
+   "height": 96,
+   "type": "shops",
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "nw-shops"
+    }
+   ]
+  },
+  {
+   "id": 9,
+   "image": "dongne-buildings.png",
+   "imagewidth": 1024,
+   "imageheight": 470,
+   "x": 918,
+   "y": 0,
+   "width": 100,
+   "height": 112,
+   "type": "officetel",
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "nw-officetel"
+    }
+   ]
+  },
+  {
+   "id": 10,
+   "image": "dongne-buildings.png",
+   "imagewidth": 1024,
+   "imageheight": 470,
+   "x": 0,
+   "y": 114,
+   "width": 100,
+   "height": 96,
+   "type": "villa",
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "ne-villa-a"
+    }
+   ]
+  },
+  {
+   "id": 11,
+   "image": "dongne-buildings.png",
+   "imagewidth": 1024,
+   "imageheight": 470,
+   "x": 102,
+   "y": 114,
+   "width": 100,
+   "height": 80,
+   "type": "villa",
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "ne-villa-b"
+    }
+   ]
+  },
+  {
+   "id": 12,
+   "image": "dongne-buildings.png",
+   "imagewidth": 1024,
+   "imageheight": 470,
+   "x": 204,
+   "y": 114,
+   "width": 84,
+   "height": 64,
+   "type": "house",
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "ne-house-a"
+    }
+   ]
+  },
+  {
+   "id": 13,
+   "image": "dongne-buildings.png",
+   "imagewidth": 1024,
+   "imageheight": 470,
+   "x": 290,
+   "y": 114,
+   "width": 116,
+   "height": 96,
+   "type": "store",
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "seven-eleven"
+    }
+   ]
+  },
+  {
+   "id": 14,
+   "image": "dongne-buildings.png",
+   "imagewidth": 1024,
+   "imageheight": 470,
+   "x": 408,
+   "y": 114,
+   "width": 100,
+   "height": 96,
+   "type": "shops",
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "ne-shops"
+    }
+   ]
+  },
+  {
+   "id": 15,
+   "image": "dongne-buildings.png",
+   "imagewidth": 1024,
+   "imageheight": 470,
+   "x": 510,
+   "y": 114,
+   "width": 84,
+   "height": 80,
+   "type": "villa",
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "ne-villa-c"
+    }
+   ]
+  },
+  {
+   "id": 16,
+   "image": "dongne-buildings.png",
+   "imagewidth": 1024,
+   "imageheight": 470,
+   "x": 596,
+   "y": 114,
+   "width": 67,
+   "height": 48,
+   "type": "pavilion",
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "pavilion"
+    }
+   ]
+  },
+  {
+   "id": 17,
+   "image": "dongne-buildings.png",
+   "imagewidth": 1024,
+   "imageheight": 470,
+   "x": 665,
+   "y": 114,
+   "width": 100,
+   "height": 96,
+   "type": "villa",
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "sw-villa-a"
+    }
+   ]
+  },
+  {
+   "id": 18,
+   "image": "dongne-buildings.png",
+   "imagewidth": 1024,
+   "imageheight": 470,
+   "x": 767,
+   "y": 114,
+   "width": 84,
+   "height": 80,
+   "type": "villa",
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "sw-villa-b"
+    }
+   ]
+  },
+  {
+   "id": 19,
+   "image": "dongne-buildings.png",
+   "imagewidth": 1024,
+   "imageheight": 470,
+   "x": 0,
+   "y": 212,
+   "width": 196,
+   "height": 160,
+   "type": "hotel",
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "hotel"
+    }
+   ]
+  },
+  {
+   "id": 20,
+   "image": "dongne-buildings.png",
+   "imagewidth": 1024,
+   "imageheight": 470,
+   "x": 198,
+   "y": 212,
+   "width": 100,
+   "height": 80,
+   "type": "villa",
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "se-villa-a"
+    }
+   ]
+  },
+  {
+   "id": 21,
+   "image": "dongne-buildings.png",
+   "imagewidth": 1024,
+   "imageheight": 470,
+   "x": 300,
+   "y": 212,
+   "width": 100,
+   "height": 96,
+   "type": "villa",
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "se-villa-b"
+    }
+   ]
+  },
+  {
+   "id": 22,
+   "image": "dongne-buildings.png",
+   "imagewidth": 1024,
+   "imageheight": 470,
+   "x": 402,
+   "y": 212,
+   "width": 100,
+   "height": 80,
+   "type": "shops",
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "se-shops"
+    }
+   ]
+  },
+  {
+   "id": 23,
+   "image": "dongne-buildings.png",
+   "imagewidth": 1024,
+   "imageheight": 470,
+   "x": 504,
+   "y": 212,
+   "width": 84,
+   "height": 64,
+   "type": "house",
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "se-house-a"
+    }
+   ]
+  },
+  {
+   "id": 24,
+   "image": "dongne-buildings.png",
+   "imagewidth": 1024,
+   "imageheight": 470,
+   "x": 590,
+   "y": 212,
+   "width": 100,
+   "height": 80,
+   "type": "villa",
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "s-villa-a"
+    }
+   ]
+  },
+  {
+   "id": 25,
+   "image": "dongne-buildings.png",
+   "imagewidth": 1024,
+   "imageheight": 470,
+   "x": 692,
+   "y": 212,
+   "width": 100,
+   "height": 96,
+   "type": "villa",
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "s-villa-b"
+    }
+   ]
+  },
+  {
+   "id": 26,
+   "image": "dongne-buildings.png",
+   "imagewidth": 1024,
+   "imageheight": 470,
+   "x": 794,
+   "y": 212,
+   "width": 84,
+   "height": 64,
+   "type": "house",
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "s-house-a"
+    }
+   ]
+  },
+  {
+   "id": 27,
+   "image": "dongne-buildings.png",
+   "imagewidth": 1024,
+   "imageheight": 470,
+   "x": 880,
+   "y": 212,
+   "width": 100,
+   "height": 80,
+   "type": "villa",
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "s-villa-c"
+    }
+   ]
+  },
+  {
+   "id": 28,
+   "image": "dongne-buildings.png",
+   "imagewidth": 1024,
+   "imageheight": 470,
+   "x": 0,
+   "y": 374,
+   "width": 100,
+   "height": 80,
+   "type": "villa",
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "s-villa-d"
+    }
+   ]
+  },
+  {
+   "id": 29,
+   "image": "dongne-buildings.png",
+   "imagewidth": 1024,
+   "imageheight": 470,
+   "x": 102,
+   "y": 374,
+   "width": 100,
+   "height": 64,
+   "type": "house",
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "s-house-b"
+    }
+   ]
+  },
+  {
+   "id": 30,
+   "image": "dongne-buildings.png",
+   "imagewidth": 1024,
+   "imageheight": 470,
+   "x": 204,
+   "y": 374,
+   "width": 100,
+   "height": 96,
+   "type": "officetel",
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "s-officetel"
+    }
+   ]
+  },
+  {
+   "id": 31,
+   "image": "dongne-buildings.png",
+   "imagewidth": 1024,
+   "imageheight": 470,
+   "x": 306,
+   "y": 374,
+   "width": 100,
+   "height": 96,
+   "type": "villa",
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "s-villa-e"
+    }
+   ]
+  },
+  {
+   "id": 32,
+   "image": "dongne-buildings.png",
+   "imagewidth": 1024,
+   "imageheight": 470,
+   "x": 408,
+   "y": 374,
+   "width": 84,
+   "height": 80,
+   "type": "villa",
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "s-villa-f"
+    }
+   ]
+  },
+  {
+   "id": 33,
+   "image": "dongne-buildings.png",
+   "imagewidth": 1024,
+   "imageheight": 470,
+   "x": 494,
+   "y": 374,
+   "width": 52,
+   "height": 80,
+   "type": "villa",
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "s-villa-g"
+    }
+   ]
+  }
+ ]
+}

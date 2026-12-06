@@ -6,6 +6,7 @@ import { useGameStore } from '@/features/game/stores/game-store';
 import { DEFAULT_WORLD, WORLD_PALETTES } from '@/features/game/world/map/world-config';
 import { useResolvedTheme } from '@/features/settings/hooks/use-resolved-theme';
 import { useSettingsStore } from '@/features/settings/stores/settings-store';
+import { cx } from '@/utils/class-names';
 
 import styles from './game-viewport.module.scss';
 
@@ -14,17 +15,26 @@ const GameCanvas = lazy(async () => {
   return { default: module.GameCanvas };
 });
 
+interface GameViewportProps {
+  /**
+   * Frame, hint and the tile-grid toggle around the canvas. When false the map is shown bare
+   * and edge to edge with only the zoom controls, and the tile grid stays off.
+   */
+  chrome?: boolean;
+}
+
 /**
  * The window onto the town. Owns the engine instance for its lifetime and forwards UI
  * settings (theme, grid) to it as commands.
  */
-export function GameViewport() {
+export function GameViewport({ chrome = true }: GameViewportProps) {
   const hostRef = useRef<HTMLDivElement>(null);
   const [engine, setEngine] = useState<GameEngine | null>(null);
   const status = useGameStore((state) => state.status);
   const setStatus = useGameStore((state) => state.setStatus);
   const setZoom = useGameStore((state) => state.setZoom);
-  const showGrid = useSettingsStore((state) => state.showGrid);
+  const gridSetting = useSettingsStore((state) => state.showGrid);
+  const showGrid = chrome && gridSetting;
   const palette = WORLD_PALETTES[useResolvedTheme()];
   const [initialOptions] = useState(() => ({ world: DEFAULT_WORLD, palette, showGrid }));
 
@@ -38,9 +48,17 @@ export function GameViewport() {
 
   useEffect(() => {
     if (!engine) return;
+    let active = true;
     setZoom(engine.getZoom());
-    setStatus('ready');
-    return engine.onZoomChange(setZoom);
+    // Keep the loading screen until the map art is drawn (the engine logs any load error).
+    void engine.loaded.then(() => {
+      if (active) setStatus('ready');
+    });
+    const unsubscribe = engine.onZoomChange(setZoom);
+    return () => {
+      active = false;
+      unsubscribe();
+    };
   }, [engine, setStatus, setZoom]);
 
   useEffect(() => {
@@ -52,7 +70,7 @@ export function GameViewport() {
   }, [engine, palette]);
 
   return (
-    <section className={styles.viewport} aria-label="Town map">
+    <section className={cx(styles.viewport, !chrome && styles.bare)} aria-label="Town map">
       <div ref={hostRef} className={styles.host}>
         <Suspense fallback={null}>
           <GameCanvas
@@ -83,9 +101,9 @@ export function GameViewport() {
 
       {engine && status === 'ready' && (
         <>
-          <p className={styles.hint}>Drag to look around. Pinch or scroll to zoom.</p>
+          {chrome && <p className={styles.hint}>Drag to look around. Pinch or scroll to zoom.</p>}
           <div className={styles.controls}>
-            <GameControls engine={engine} />
+            <GameControls engine={engine} gridToggle={chrome} />
           </div>
         </>
       )}

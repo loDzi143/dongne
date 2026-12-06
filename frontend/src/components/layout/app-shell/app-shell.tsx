@@ -10,9 +10,22 @@ interface AppShellProps {
   children: ReactNode;
   /** Side panel; docked on wide screens, a drawer or bottom sheet on smaller ones. */
   panel?: ReactNode;
+  /**
+   * Header, tab bar and panel. When false only the main stage is rendered, edge to edge; the
+   * hidden parts are not mounted, so nothing runs in the background.
+   */
+  chrome?: boolean;
 }
 
-export function AppShell({ children, panel }: AppShellProps) {
+export function AppShell({ children, panel, chrome = true }: AppShellProps) {
+  if (!chrome) {
+    return (
+      <div className={styles.bare}>
+        <main className={styles.main}>{children}</main>
+      </div>
+    );
+  }
+
   return (
     <div className={styles.shell}>
       <TopBar />

@@ -1,10 +1,13 @@
 import type { WorldConfig, WorldPalette } from '@/features/game/types/game-types';
 
-/** Size of the (still empty) neighbourhood lot. 16px tiles is the target art resolution. */
+/**
+ * Size of the starter district, Dotori-dong (src/assets/game/maps/dotori-dong). Keep in sync with
+ * the Tiled map; a unit test checks it. 16 px tiles is the art resolution.
+ */
 export const DEFAULT_WORLD: WorldConfig = {
   tileSize: 16,
-  cols: 48,
-  rows: 32,
+  cols: 64,
+  rows: 48,
 };
 
 /**

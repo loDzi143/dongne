@@ -22,3 +22,10 @@ npm-debug.log*
 .idea
 .DS_Store
 *.local
+
+# Map builder: local previews and Python caches
+tools/map-builder/out
+__pycache__
+
+# Sprite builder: local contact sheets
+tools/sprite-builder/out

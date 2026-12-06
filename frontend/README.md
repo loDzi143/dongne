@@ -4,9 +4,14 @@ Dongne is a pixel-art neighbourhood in Korea where you practise everyday Korean 
 people who live there. This package is the web client: the interface (React) and the top-down game
 world (PixiJS).
 
-**Current stage: foundation.** The app shell, navigation, design system and a working PixiJS engine
-(camera, input, layers, resize, teardown) are in place. The world is an empty surveyed lot with a tile
-grid. Characters, dialogue, buildings and game mechanics are not built yet.
+**Current stage: the first district.** The app shell, navigation, design system and the PixiJS
+engine (camera, input, layers, resize, teardown) are in place, and the world is Dotori-dong (도토리동):
+a 64×48-tile Seoul residential block authored as a Tiled map, with a cafe (`카페`), a 7-Eleven and a
+hotel (`호텔`) labelled in-game. Characters, dialogue and game mechanics are not built yet.
+
+While the map is being built the interface around it (header and clock, side panel, tab bar, map
+hint and controls) is hidden and the map fills the screen. Set `appConfig.layout.showChrome` to
+`true` in `src/config/app-config.ts` to bring all of it back; nothing was removed.
 
 ## Getting started
 
@@ -28,6 +33,10 @@ npm run dev        # http://localhost:5173
 | `npm run test:watch`   | Vitest in watch mode                            |
 | `npm run format`       | Prettier, write                                 |
 | `npm run format:check` | Prettier, check only                            |
+
+The district map is generated: `python3 tools/map-builder/build.py` (Python 3.9+, Pillow) rewrites
+`src/assets/game/maps/dotori-dong/`. See [tools/map-builder/README.md](tools/map-builder/README.md)
+for the layers, the tilesets and where the art comes from.
 
 ### Environment variables
 
@@ -64,7 +73,8 @@ two weights in use are shipped.
 src/
 ├── app/                    App composition: entry component, router, providers, route screens
 │   └── routes/             home/, not-found/, error/
-├── assets/fonts/           Self-hosted fonts (game art will live in assets/game/)
+├── assets/fonts/           Self-hosted fonts
+├── assets/game/maps/       Tiled maps with their tilesets (generated, see tools/map-builder)
 ├── components/             Shared, feature-agnostic UI
 │   ├── layout/             app-shell, side-panel, sign-screen
 │   ├── navigation/         top-bar, bottom-tab-bar, nav items
@@ -78,7 +88,8 @@ src/
 │   │   │   ├── input/      Pointer / wheel / keyboard → camera intents
 │   │   │   ├── layers/     Named world layers in draw order
 │   │   │   └── renderer/   Renderer options, element resize handling
-│   │   ├── world/map/      World config, placeholder lot grid
+│   │   ├── world/map/      World config, lot grid, Tiled loader (tiled/) and the district
+│   │   ├── world/labels/   Place-name plates drawn by the game, in screen space
 │   │   ├── hooks/          use-game-engine (engine ↔ @pixi/react bridge)
 │   │   ├── stores/         Low-frequency game state (status, zoom)
 │   │   └── types/

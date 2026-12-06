@@ -8,6 +8,18 @@
   overflow: hidden;
 }
 
+// Map-only layout: the stage fills the whole screen, safe areas are left to the map itself.
+.bare {
+  display: flex;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+
+  > .main {
+    flex: 1;
+  }
+}
+
 .stage {
   position: relative;
   display: grid;
