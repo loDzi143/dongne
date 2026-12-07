@@ -11,11 +11,25 @@ interface SettingsState {
   setShowGrid: (showGrid: boolean) => void;
 }
 
+interface PersistedSettings {
+  theme: ThemePreference;
+  showGrid: boolean;
+}
+
+/** Older saves used `'system'`. Anything that is not an explicit dark choice becomes light. */
+function migrateSettings(persisted: unknown): PersistedSettings {
+  const state = (persisted ?? {}) as { theme?: string; showGrid?: boolean };
+  return {
+    theme: state.theme === 'dark' ? 'dark' : 'light',
+    showGrid: typeof state.showGrid === 'boolean' ? state.showGrid : true,
+  };
+}
+
 /** User preferences. Persisted locally; no server sync at this stage. */
 export const useSettingsStore = create<SettingsState>()(
   persist(
     (set) => ({
-      theme: 'system',
+      theme: 'light',
       showGrid: true,
       setTheme: (theme) => {
         set({ theme });
@@ -26,9 +40,10 @@ export const useSettingsStore = create<SettingsState>()(
     }),
     {
       name: storageKey('settings'),
-      version: 1,
+      version: 2,
       storage: persistStorage,
       partialize: ({ theme, showGrid }) => ({ theme, showGrid }),
+      migrate: (persisted) => migrateSettings(persisted),
     },
   ),
 );

@@ -35,6 +35,16 @@ export interface GameEngineOptions {
   debug: boolean;
 }
 
+/** Texts of the map's accessible description, in the interface language. */
+export interface MapDescription {
+  /** First sentence, e.g. "Town map of Dotori-dong." */
+  title: string;
+  /** Sentence listing the places; receives their (Korean) sign names joined by commas. */
+  places: (places: string) => string;
+  /** How to operate the map from the keyboard. */
+  controls: string;
+}
+
 export interface ZoomInfo {
   /** Current zoom in CSS pixels per world pixel (e.g. 3 = each art pixel is 3×3 CSS px). */
   scale: number;

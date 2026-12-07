@@ -1,0 +1,88 @@
+@use '@/styles/mixins' as *;
+
+.scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  background: var(--ui-scrim);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--duration-slow) var(--ease-standard);
+}
+
+.sheet {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 21;
+  display: flex;
+  flex-direction: column;
+  height: min(78dvh, 680px);
+  padding-right: var(--safe-right);
+  padding-left: var(--safe-left);
+  border-top: 1px solid var(--ui-border);
+  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+  background: var(--ui-surface);
+  box-shadow: var(--ui-shadow-lg);
+  outline: none;
+  transform: translateY(calc(100% + 24px));
+  visibility: hidden;
+  transition:
+    transform var(--duration-slow) var(--ease-emphasized),
+    visibility 0s linear var(--duration-slow);
+}
+
+.open {
+  &.scrim {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  &.sheet {
+    transform: none;
+    visibility: visible;
+    transition:
+      transform 340ms var(--ease-emphasized),
+      visibility 0s;
+  }
+}
+
+// A tall strip so the handle is easy to grab with a thumb.
+.grabber {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  height: 22px;
+  touch-action: none;
+  cursor: grab;
+
+  &:active {
+    cursor: grabbing;
+  }
+}
+
+.handle {
+  width: 36px;
+  height: 5px;
+  border-radius: var(--radius-full);
+  background: var(--ui-border-strong);
+}
+
+.top {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0 var(--space-3) 0 var(--space-4);
+}
+
+.headerSlot {
+  flex: 1;
+  min-width: 0;
+}
+
+.content {
+  flex: 1;
+  min-height: 0;
+}

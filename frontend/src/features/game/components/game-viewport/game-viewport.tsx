@@ -6,6 +6,7 @@ import { useGameStore } from '@/features/game/stores/game-store';
 import { DEFAULT_WORLD, WORLD_PALETTES } from '@/features/game/world/map/world-config';
 import { useResolvedTheme } from '@/features/settings/hooks/use-resolved-theme';
 import { useSettingsStore } from '@/features/settings/stores/settings-store';
+import { useI18n } from '@/i18n/use-i18n';
 import { cx } from '@/utils/class-names';
 
 import styles from './game-viewport.module.scss';
@@ -36,6 +37,7 @@ export function GameViewport({ chrome = true }: GameViewportProps) {
   const gridSetting = useSettingsStore((state) => state.showGrid);
   const showGrid = chrome && gridSetting;
   const palette = WORLD_PALETTES[useResolvedTheme()];
+  const { t } = useI18n();
   const [initialOptions] = useState(() => ({ world: DEFAULT_WORLD, palette, showGrid }));
 
   useEffect(() => {
@@ -69,8 +71,17 @@ export function GameViewport({ chrome = true }: GameViewportProps) {
     engine?.setPalette(palette);
   }, [engine, palette]);
 
+  useEffect(() => {
+    const { description } = t.map;
+    engine?.setDescription({
+      title: description.title(t.district),
+      places: description.places,
+      controls: description.controls,
+    });
+  }, [engine, t]);
+
   return (
-    <section className={cx(styles.viewport, !chrome && styles.bare)} aria-label="Town map">
+    <section className={cx(styles.viewport, !chrome && styles.bare)} aria-label={t.map.label}>
       <div ref={hostRef} className={styles.host}>
         <Suspense fallback={null}>
           <GameCanvas
@@ -83,10 +94,8 @@ export function GameViewport({ chrome = true }: GameViewportProps) {
 
       {status === 'unsupported' ? (
         <div className={styles.notice} role="alert">
-          <p className={styles.noticeTitle}>This browser can’t draw the town</p>
-          <p>
-            Turn on hardware acceleration, or open Dongne in a recent Chrome, Safari or Firefox.
-          </p>
+          <p className={styles.noticeTitle}>{t.map.unsupportedTitle}</p>
+          <p>{t.map.unsupportedText}</p>
         </div>
       ) : (
         status !== 'ready' && (
@@ -94,14 +103,14 @@ export function GameViewport({ chrome = true }: GameViewportProps) {
             <span className={styles.loadingKo} lang="ko">
               동네를 깨우는 중…
             </span>
-            <span>Waking up the neighbourhood</span>
+            <span>{t.map.loading}</span>
           </div>
         )
       )}
 
       {engine && status === 'ready' && (
         <>
-          {chrome && <p className={styles.hint}>Drag to look around. Pinch or scroll to zoom.</p>}
+          {chrome && <p className={styles.hint}>{t.map.hint}</p>}
           <div className={styles.controls}>
             <GameControls engine={engine} gridToggle={chrome} />
           </div>

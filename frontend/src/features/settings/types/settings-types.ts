@@ -1,2 +1,3 @@
-export type ThemePreference = 'system' | 'light' | 'dark';
-export type ResolvedTheme = 'light' | 'dark';
+/** The player picks one of these. Light is the default; there is no system-following option. */
+export type ThemePreference = 'light' | 'dark';
+export type ResolvedTheme = ThemePreference;

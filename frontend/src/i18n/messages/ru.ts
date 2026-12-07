@@ -1,0 +1,73 @@
+import { pluralRu } from '@/i18n/language';
+
+import type { Messages } from './en';
+
+/** Русские тексты интерфейса — язык по умолчанию. */
+export const ru: Messages = {
+  district: 'Доторидон',
+  comingSoon: 'Скоро',
+  language: 'Язык',
+  theme: 'Тема',
+  themeLight: 'Светлая',
+  themeDark: 'Тёмная',
+  panel: {
+    label: 'Район',
+    sections: 'Разделы панели',
+    open: 'Открыть панель',
+    collapse: 'Свернуть панель',
+    expand: 'Развернуть панель',
+    close: 'Закрыть',
+  },
+  places: {
+    title: 'Места',
+    subtitle: (count, district) =>
+      `${String(count)} ${pluralRu(count, ['место', 'места', 'мест'])} в районе ${district}`,
+    enter: 'Войти',
+    enterLabel: (place) => `Войти: ${place}`,
+    note: 'Двери скоро откроются: можно будет зайти внутрь и сделать заказ по-корейски.',
+  },
+  characters: {
+    title: 'Соседи',
+    subtitle: (count, district) =>
+      `${String(count)} ${pluralRu(count, ['житель', 'жителя', 'жителей'])} района ${district}`,
+    talk: 'Поговорить',
+    talkLabel: (name) => `Поговорить: ${name}`,
+    note: 'Все соседи гуляют по карте. Разговоры на корейском появятся совсем скоро.',
+  },
+  profile: {
+    title: 'Профиль',
+    heading: 'Ваше место в районе',
+    text: 'Здесь соберутся выученные слова и соседи, с которыми вы познакомитесь.',
+  },
+  map: {
+    label: 'Карта района',
+    loading: 'Район просыпается',
+    unsupportedTitle: 'Этот браузер не может нарисовать город',
+    unsupportedText:
+      'Включите аппаратное ускорение или откройте Dongne в свежей версии Chrome, Safari или Firefox.',
+    hint: 'Перетаскивайте карту, чтобы осмотреться. Масштаб — щипком или колесом.',
+    controls: 'Управление картой',
+    zoomLevel: 'Масштаб',
+    zoomIn: 'Приблизить',
+    zoomOut: 'Отдалить',
+    recenter: 'Вернуться к центру',
+    grid: 'Сетка тайлов',
+    description: {
+      title: (district) => `Карта района ${district}.`,
+      places: (places) => `Места: ${places}.`,
+      controls: 'Стрелки — осмотреться, плюс и минус — масштаб.',
+    },
+  },
+  notFound: {
+    sign: 'Тупик',
+    title: 'Этой улицы нет на карте',
+    text: 'Возможно, в адресе опечатка или это место ещё не построено.',
+    back: 'Вернуться в город',
+  },
+  error: {
+    sign: 'Идёт ремонт',
+    title: 'При отрисовке экрана что-то сломалось',
+    text: 'Обычно помогает перезагрузка.',
+    reload: 'Перезагрузить Dongne',
+  },
+};

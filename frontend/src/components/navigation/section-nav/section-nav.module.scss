@@ -1,0 +1,207 @@
+@use '@/styles/mixins' as *;
+
+.nav {
+  position: relative;
+  display: flex;
+}
+
+.item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ui-text-muted);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: color var(--duration-base) var(--ease-standard);
+
+  &:focus-visible {
+    outline: none;
+
+    .iconWrap {
+      @include ui-focus;
+    }
+  }
+}
+
+.iconWrap {
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-md);
+  transition:
+    background-color var(--duration-base) var(--ease-standard),
+    transform var(--duration-fast) var(--ease-standard);
+}
+
+.icon {
+  width: 20px;
+  height: 20px;
+}
+
+.label {
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.active {
+  color: var(--ui-accent);
+}
+
+// ---- Rail: icon over caption, stacked ----------------------------------------------------------
+
+.rail {
+  flex-direction: column;
+  gap: var(--space-1);
+
+  .item {
+    flex-direction: column;
+    gap: 6px;
+    width: 100%;
+    padding: 6px 0;
+  }
+
+  .iconWrap {
+    width: 44px;
+    height: 34px;
+    border-radius: var(--radius-full);
+  }
+
+  .label {
+    font-size: 11px;
+    letter-spacing: 0.01em;
+  }
+
+  .item:hover:not(.active) {
+    @media (hover: hover) and (pointer: fine) {
+      color: var(--ui-text);
+
+      .iconWrap {
+        background: var(--ui-surface-hover);
+      }
+    }
+  }
+
+  .item:active .iconWrap {
+    transform: scale(0.94);
+  }
+
+  .active .iconWrap {
+    background: var(--ui-accent-soft);
+  }
+}
+
+// ---- Tabs: segmented control with a sliding thumb ------------------------------------------------
+
+.tabs {
+  padding: 4px;
+  border-radius: var(--radius-full);
+  background: var(--ui-surface-muted);
+
+  .item {
+    z-index: 1;
+    flex: 1 1 0;
+    justify-content: center;
+    gap: 6px;
+    min-width: 0;
+    min-height: 40px;
+    padding: 0 var(--space-1);
+    border-radius: var(--radius-full);
+  }
+
+  // Equal segments keep the sliding thumb aligned; on the narrowest phones the labels need
+  // all of the room.
+  @media (max-width: 400px) {
+    .iconWrap {
+      display: none;
+    }
+  }
+
+  .iconWrap {
+    border-radius: 0;
+  }
+
+  .icon {
+    width: 18px;
+    height: 18px;
+  }
+
+  .label {
+    font-size: var(--text-sm);
+  }
+
+  .item:focus-visible {
+    @include ui-focus;
+
+    .iconWrap {
+      outline: none;
+    }
+  }
+
+  .active {
+    color: var(--ui-text);
+
+    .icon {
+      color: var(--ui-accent);
+    }
+  }
+}
+
+.thumb {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  width: calc((100% - 8px) / var(--count));
+  border-radius: var(--radius-full);
+  background: var(--ui-surface);
+  box-shadow: var(--ui-shadow-sm);
+  transform: translateX(calc(100% * var(--index)));
+  transition: transform var(--duration-slow) var(--ease-emphasized);
+}
+
+// ---- Dock: floating pill over the map --------------------------------------------------------------
+
+.dock {
+  gap: 2px;
+  padding: 6px;
+
+  .item {
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    min-width: 72px;
+    min-height: 52px;
+    padding: 0 var(--space-2);
+    border-radius: var(--radius-lg);
+    color: var(--ui-text);
+    transition:
+      background-color var(--duration-base) var(--ease-standard),
+      transform var(--duration-fast) var(--ease-standard);
+
+    &:active {
+      background: var(--ui-surface-hover);
+      transform: scale(0.96);
+    }
+
+    &:focus-visible {
+      @include ui-focus;
+
+      .iconWrap {
+        outline: none;
+      }
+    }
+  }
+
+  .icon {
+    width: 22px;
+    height: 22px;
+  }
+
+  .label {
+    font-size: 11px;
+    color: var(--ui-text-muted);
+  }
+}

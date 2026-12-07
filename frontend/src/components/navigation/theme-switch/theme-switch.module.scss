@@ -1,0 +1,55 @@
+@use '@/styles/mixins' as *;
+
+.switch {
+  display: inline-flex;
+  flex-shrink: 0;
+  gap: 2px;
+  padding: 3px;
+  border-radius: var(--radius-full);
+  background: var(--ui-surface-muted);
+}
+
+.vertical {
+  flex-direction: column;
+}
+
+.option {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--ui-text-subtle);
+  cursor: pointer;
+  transition:
+    background-color var(--duration-base) var(--ease-standard),
+    color var(--duration-base) var(--ease-standard),
+    box-shadow var(--duration-base) var(--ease-standard);
+
+  svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  @include hover {
+    color: var(--ui-text);
+  }
+
+  &:focus-visible {
+    @include ui-focus;
+  }
+
+  @media (pointer: coarse) {
+    width: 36px;
+    height: 36px;
+  }
+}
+
+.checked {
+  background: var(--ui-surface);
+  color: var(--ui-accent);
+  box-shadow: var(--ui-shadow-sm);
+}

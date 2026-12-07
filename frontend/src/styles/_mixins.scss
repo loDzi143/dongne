@@ -49,3 +49,33 @@
     @content;
   }
 }
+
+// Hover styles only for devices that really hover (no sticky hover after a tap).
+@mixin hover {
+  @media (hover: hover) and (pointer: fine) {
+    &:hover:not(:disabled) {
+      @content;
+    }
+  }
+}
+
+// Soft focus ring for the modern interface layer.
+@mixin ui-focus {
+  outline: 2px solid var(--ui-accent);
+  outline-offset: 2px;
+}
+
+// Content fading in from slightly below. Pass a delay to stagger list items, e.g. with an
+// `--i` index custom property: `@include enter-rise(calc(var(--i, 0) * 30ms))`.
+@mixin enter-rise($delay: 0ms, $distance: 6px) {
+  @include motion-safe {
+    animation: ui-enter-rise var(--duration-slow) var(--ease-standard) $delay both;
+  }
+
+  @keyframes ui-enter-rise {
+    from {
+      opacity: 0;
+      transform: translateY($distance);
+    }
+  }
+}

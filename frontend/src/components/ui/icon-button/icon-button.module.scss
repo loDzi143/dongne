@@ -1,0 +1,60 @@
+@use '@/styles/mixins' as *;
+
+.button {
+  display: inline-grid;
+  flex-shrink: 0;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--ui-text-muted);
+  cursor: pointer;
+  transition:
+    background-color var(--duration-base) var(--ease-standard),
+    color var(--duration-base) var(--ease-standard),
+    transform var(--duration-fast) var(--ease-standard);
+
+  svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  @include hover {
+    background: var(--ui-surface-hover);
+    color: var(--ui-text);
+  }
+
+  &:active:not(:disabled) {
+    transform: scale(0.94);
+  }
+
+  &:focus-visible {
+    @include ui-focus;
+  }
+
+  &:disabled {
+    color: var(--ui-disabled-text);
+    cursor: not-allowed;
+  }
+}
+
+.md {
+  width: var(--touch-target);
+  height: var(--touch-target);
+}
+
+.sm {
+  width: 36px;
+  height: 36px;
+
+  svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  @media (pointer: coarse) {
+    width: var(--touch-target);
+    height: var(--touch-target);
+  }
+}

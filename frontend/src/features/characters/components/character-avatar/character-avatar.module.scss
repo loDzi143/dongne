@@ -1,0 +1,23 @@
+@use '@/styles/mixins' as *;
+
+.avatar {
+  position: relative;
+  display: block;
+  flex-shrink: 0;
+  width: 56px;
+  height: 56px;
+  border-radius: var(--radius-lg);
+  background: color-mix(in srgb, var(--tint) 16%, var(--ui-surface-muted));
+  overflow: hidden;
+}
+
+// The sprite is pixel art: scaled by whole numbers with no smoothing, cut off at the waist.
+.sprite {
+  position: absolute;
+  top: 6px;
+  left: 50%;
+  translate: -50% 0;
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+  @include enter-rise(0ms, 3px);
+}

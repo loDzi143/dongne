@@ -1,45 +1,43 @@
 @use '@/styles/breakpoints' as *;
 
 .shell {
-  display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto;
-  height: 100vh;
-  height: 100dvh;
-  overflow: hidden;
-}
-
-// Map-only layout: the stage fills the whole screen, safe areas are left to the map itself.
-.bare {
   display: flex;
   height: 100vh;
   height: 100dvh;
   overflow: hidden;
+  background: var(--ui-bg);
 
-  > .main {
-    flex: 1;
-  }
-}
-
-.stage {
-  position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  min-height: 0;
-
+  // Tablets and desktops: the rail, the panel and the map sit side by side as soft cards.
   @include medium-up {
-    padding: var(--space-2) calc(var(--safe-right) + var(--space-3))
-      calc(var(--safe-bottom) + var(--space-3)) calc(var(--safe-left) + var(--space-3));
-  }
-
-  @include wide-up {
-    grid-template-columns: minmax(0, 1fr) var(--panel-width);
-    gap: var(--space-4);
+    padding: calc(var(--safe-top) + var(--shell-gap)) calc(var(--safe-right) + var(--shell-gap))
+      calc(var(--safe-bottom) + var(--shell-gap)) calc(var(--safe-left) + var(--shell-gap));
+    gap: var(--shell-gap);
   }
 }
 
 .main {
   position: relative;
   display: flex;
+  flex: 1;
   min-width: 0;
   min-height: 0;
+
+  @include medium-up {
+    border: 1px solid var(--ui-border);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--ui-shadow-md);
+    overflow: hidden;
+    isolation: isolate;
+  }
+}
+
+// Map-only layout: the stage fills the whole screen, safe areas are left to the map itself.
+.bare {
+  padding: 0;
+
+  > .main {
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
 }

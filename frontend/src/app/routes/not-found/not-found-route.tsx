@@ -1,19 +1,21 @@
 import { SignScreen } from '@/components/layout/sign-screen/sign-screen';
 import { PixelLink } from '@/components/ui/pixel-button/pixel-link';
+import { useI18n } from '@/i18n/use-i18n';
 
 export function NotFoundRoute() {
+  const { t } = useI18n();
   return (
     <SignScreen
       signKo="막다른 길"
-      signEn="Dead end"
-      title="This street isn’t on the map"
+      signEn={t.notFound.sign}
+      title={t.notFound.title}
       action={
         <PixelLink to="/" variant="primary">
-          Back to town
+          {t.notFound.back}
         </PixelLink>
       }
     >
-      <p>The address may be mistyped, or the place hasn’t been built yet.</p>
+      <p>{t.notFound.text}</p>
     </SignScreen>
   );
 }

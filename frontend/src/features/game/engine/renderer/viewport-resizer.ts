@@ -34,10 +34,15 @@ export class ViewportResizer {
     const width = Math.max(1, this.host.clientWidth);
     const height = Math.max(1, this.host.clientHeight);
     const { screen } = this.app.renderer;
-    if (screen.width !== width || screen.height !== height) {
+    const resized = screen.width !== width || screen.height !== height;
+    if (resized) {
+      // Assigning the canvas bitmap size clears it to black. The callback updates the camera
+      // first; the redraw has to happen before the browser paints, because a panel animation
+      // resizes the map on every frame and the cleared buffer would otherwise stay on screen.
       this.app.renderer.resize(width, height);
     }
     this.onResize(width, height);
+    if (resized) this.app.render();
   }
 
   destroy(): void {

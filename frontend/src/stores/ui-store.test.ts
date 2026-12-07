@@ -2,23 +2,45 @@ import { useUiStore } from './ui-store';
 
 describe('useUiStore', () => {
   beforeEach(() => {
-    useUiStore.setState({ activePanel: 'place', isPanelOpen: false });
+    useUiStore.setState({ activeSection: 'places', isPanelExpanded: true, isSheetOpen: false });
   });
 
-  it('opens a panel section', () => {
-    useUiStore.getState().openPanel('neighbors');
-    expect(useUiStore.getState()).toMatchObject({ activePanel: 'neighbors', isPanelOpen: true });
+  it('switches sections and keeps the panel open', () => {
+    useUiStore.getState().activateSection('characters');
+    expect(useUiStore.getState()).toMatchObject({
+      activeSection: 'characters',
+      isPanelExpanded: true,
+    });
   });
 
-  it('toggles the same section closed and switches between sections', () => {
-    const { togglePanel } = useUiStore.getState();
-    togglePanel('place');
-    expect(useUiStore.getState().isPanelOpen).toBe(true);
+  it('collapses when the open section is pressed again, and reopens on the same section', () => {
+    const { activateSection } = useUiStore.getState();
+    activateSection('places');
+    expect(useUiStore.getState().isPanelExpanded).toBe(false);
 
-    togglePanel('neighbors');
-    expect(useUiStore.getState()).toMatchObject({ activePanel: 'neighbors', isPanelOpen: true });
+    activateSection('places');
+    expect(useUiStore.getState()).toMatchObject({ activeSection: 'places', isPanelExpanded: true });
+  });
 
-    togglePanel('neighbors');
-    expect(useUiStore.getState().isPanelOpen).toBe(false);
+  it('remembers the section while collapsed', () => {
+    const { activateSection, togglePanel } = useUiStore.getState();
+    activateSection('profile');
+    togglePanel();
+    togglePanel();
+    expect(useUiStore.getState()).toMatchObject({
+      activeSection: 'profile',
+      isPanelExpanded: true,
+    });
+  });
+
+  it('opens the sheet on a section and closes it without losing the section', () => {
+    const { openSheet, closeSheet } = useUiStore.getState();
+    openSheet('characters');
+    expect(useUiStore.getState()).toMatchObject({ activeSection: 'characters', isSheetOpen: true });
+    closeSheet();
+    expect(useUiStore.getState()).toMatchObject({
+      activeSection: 'characters',
+      isSheetOpen: false,
+    });
   });
 });

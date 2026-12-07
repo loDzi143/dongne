@@ -37,6 +37,12 @@
   position: absolute;
   right: calc(var(--space-3) + var(--safe-right));
   bottom: calc(var(--space-3) + var(--safe-bottom));
+
+  // Phones: the panel dock sits at the bottom, so the controls move to the top corner.
+  @include compact-only {
+    top: calc(var(--space-3) + var(--safe-top));
+    bottom: auto;
+  }
 }
 
 .hint {

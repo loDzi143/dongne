@@ -28,6 +28,28 @@
   --color-lamp: #e9a62c;
   --color-focus: #e9a62c;
   --color-scrim: rgb(41 36 61 / 0.32);
+
+  // Interface (modern, non-pixel) layer over the map. Warm paper surfaces, ink text, and a
+  // blue accent from the road-name plates: sign blue for marks and type, a sky wash behind them.
+  --ui-bg: #dfe5e1;
+  --ui-surface: #fcfbf8;
+  --ui-surface-muted: #f4f2ed;
+  --ui-surface-hover: #efece6;
+  --ui-border: rgb(36 34 46 / 0.08);
+  --ui-border-strong: rgb(36 34 46 / 0.14);
+  --ui-text: #24222e;
+  --ui-text-muted: #696676;
+  --ui-text-subtle: #9794a3;
+  --ui-accent: #1468a6;
+  --ui-accent-hover: #0f5688;
+  --ui-accent-soft: #e3f3fb;
+  --ui-accent-ink: #ffffff;
+  --ui-disabled-bg: #efede8;
+  --ui-disabled-text: #aaa7b3;
+  --ui-scrim: rgb(36 34 46 / 0.18);
+  --ui-shadow-sm: 0 1px 2px rgb(36 34 46 / 0.06);
+  --ui-shadow-md: 0 1px 3px rgb(36 34 46 / 0.06), 0 6px 20px -6px rgb(36 34 46 / 0.14);
+  --ui-shadow-lg: 0 2px 6px rgb(36 34 46 / 0.06), 0 20px 48px -16px rgb(36 34 46 / 0.3);
 }
 
 @mixin dark-theme {
@@ -50,6 +72,26 @@
   --color-lamp: #ffc65a;
   --color-focus: #ffc65a;
   --color-scrim: rgb(7 6 15 / 0.5);
+
+  --ui-bg: #110f1e;
+  --ui-surface: #1c1a2b;
+  --ui-surface-muted: #232134;
+  --ui-surface-hover: #2a283d;
+  --ui-border: rgb(255 255 255 / 0.07);
+  --ui-border-strong: rgb(255 255 255 / 0.12);
+  --ui-text: #eceaf4;
+  --ui-text-muted: #a9a6b9;
+  --ui-text-subtle: #767389;
+  --ui-accent: #8ad4f8;
+  --ui-accent-hover: #b0e2fb;
+  --ui-accent-soft: rgb(138 212 248 / 0.16);
+  --ui-accent-ink: #062033;
+  --ui-disabled-bg: #262437;
+  --ui-disabled-text: #66637a;
+  --ui-scrim: rgb(5 4 12 / 0.4);
+  --ui-shadow-sm: 0 1px 2px rgb(0 0 0 / 0.3);
+  --ui-shadow-md: 0 1px 3px rgb(0 0 0 / 0.3), 0 8px 24px -8px rgb(0 0 0 / 0.5);
+  --ui-shadow-lg: 0 2px 6px rgb(0 0 0 / 0.3), 0 24px 56px -16px rgb(0 0 0 / 0.6);
 }
 
 :root {
@@ -87,6 +129,16 @@
   --tab-bar-height: 64px;
   --panel-width: 340px;
 
+  // Interface layer geometry.
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 22px;
+  --radius-full: 999px;
+  --rail-width: 80px;
+  --panel-content-width: 450px;
+  --shell-gap: 10px;
+
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-right: env(safe-area-inset-right, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
@@ -96,17 +148,15 @@
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
   --duration-fast: 120ms;
   --duration-panel: 220ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-emphasized: cubic-bezier(0.3, 0, 0, 1);
+  --duration-base: 180ms;
+  --duration-slow: 280ms;
 
   @include light-theme;
 }
 
-// Follow the OS unless the app explicitly picked a theme.
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) {
-    @include dark-theme;
-  }
-}
-
+// Light is the default. Dark applies only when the player picks it.
 :root[data-theme='dark'] {
   @include dark-theme;
 }

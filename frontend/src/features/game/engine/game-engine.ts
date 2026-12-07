@@ -1,6 +1,11 @@
 import { Graphics, type Application } from 'pixi.js';
 
-import type { GameEngineOptions, WorldPalette, ZoomInfo } from '@/features/game/types/game-types';
+import type {
+  GameEngineOptions,
+  MapDescription,
+  WorldPalette,
+  ZoomInfo,
+} from '@/features/game/types/game-types';
 import { AmbientWorld } from '@/features/game/world/ambient/ambient-world';
 import { AmbientAssets } from '@/features/game/world/ambient/core/ambient-assets';
 import {
@@ -44,6 +49,11 @@ export class GameEngine {
   private readonly reducedMotion: MediaQueryList | null;
   private dirty = true;
   private hasFitted = false;
+  private description: MapDescription = {
+    title: 'Town map of Dotori-dong.',
+    places: (names) => `Places: ${names}.`,
+    controls: 'Use arrow keys to look around, plus and minus to zoom.',
+  };
   private destroyed = false;
 
   /** Settles once the map art is on screen (or failed to load and the bare lot is shown). */
@@ -57,8 +67,9 @@ export class GameEngine {
     const { tileSize, cols, rows } = options.world;
     this.camera = new Camera({
       worldSize: { width: cols * tileSize, height: rows * tileSize },
-      // Far enough out to see the whole district on a small phone, close enough for details.
-      minScale: 0.25,
+      // Never below one CSS pixel per art pixel: further out the town turns to noise. On screens
+      // smaller than the district the map does not fit; it is explored by dragging instead.
+      minScale: 1,
       maxScale: 8,
     });
 
@@ -112,9 +123,10 @@ export class GameEngine {
       const zoomChanged = this.camera.setViewport({ width, height }, app.renderer.resolution, {
         refit,
       });
-      this.dirty = true;
       if (zoomChanged || refit) this.emitZoom();
       this.log('resize', { width, height, scale: this.camera.scale });
+      // Apply before ViewportResizer redraws: the resize just cleared the canvas.
+      this.present();
     });
 
     // Calm, decorative motion is off for people who ask their system for less motion.
@@ -266,15 +278,16 @@ export class GameEngine {
     }
   };
 
+  /** Sets the language of the map's accessible description (the canvas aria-label). */
+  setDescription(description: MapDescription): void {
+    this.description = description;
+    this.app.canvas.setAttribute('aria-label', this.describe());
+  }
+
   private describe(): string {
-    const places = this.map.places.map((p) => `${p.label} (${p.labelEn})`).join(', ');
-    return [
-      'Town map of Dotori-dong.',
-      places ? `Places: ${places}.` : '',
-      'Use arrow keys to look around, plus and minus to zoom.',
-    ]
-      .filter(Boolean)
-      .join(' ');
+    const { title, places, controls } = this.description;
+    const names = this.map.places.map((p) => p.label).join(', ');
+    return [title, names ? places(names) : '', controls].filter(Boolean).join(' ');
   }
 
   private readonly update = (ticker: { deltaMS: number }): void => {
@@ -289,12 +302,17 @@ export class GameEngine {
       });
     }
     if (!this.dirty) return;
+    this.present();
+  };
+
+  /** Copies the camera onto the scene, for the ticker and for the redraw right after a resize. */
+  private present(): void {
     this.dirty = false;
     const transform = this.camera.getTransform();
     this.layers.root.scale.set(transform.scale);
     this.layers.root.position.set(transform.x, transform.y);
     this.labels.update(transform);
-  };
+  }
 
   private applyZoom(changed: boolean): void {
     if (!changed) return;
