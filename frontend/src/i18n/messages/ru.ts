@@ -24,7 +24,12 @@ export const ru: Messages = {
       `${String(count)} ${pluralRu(count, ['место', 'места', 'мест'])} в районе ${district}`,
     enter: 'Войти',
     enterLabel: (place) => `Войти: ${place}`,
-    note: 'Двери скоро откроются: можно будет зайти внутрь и сделать заказ по-корейски.',
+    exit: 'Выйти',
+    exitLabel: (place) => `Выйти: ${place}`,
+    here: 'Вы здесь',
+    backToTown: 'Выйти в город',
+    currentLocation: 'Текущая локация',
+    note: 'Кафе уже открыто — заходите внутрь. Остальные двери откроются совсем скоро.',
   },
   characters: {
     title: 'Соседи',

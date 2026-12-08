@@ -10,13 +10,17 @@ import {
   CollisionGrid,
   MAP_LAYERS,
   readBuildingFootprints,
+  readExits,
   readFeatures,
   readPlaces,
   readProps,
+  readSpawns,
   resolveGid,
+  type MapExit,
   type MapFeature,
   type MapPlace,
   type MapProp,
+  type MapSpawn,
 } from './map-data';
 import type { TiledLayer, TiledMapSource, TiledObjectLayer, TiledTileLayer } from './tiled-types';
 
@@ -56,6 +60,8 @@ export interface MapLayerView {
  */
 export class TiledMapView {
   readonly places: readonly MapPlace[];
+  readonly exits: readonly MapExit[];
+  readonly spawns: readonly MapSpawn[];
   readonly props: readonly MapProp[];
   readonly features: readonly MapFeature[];
   readonly collision: CollisionGrid;
@@ -74,6 +80,8 @@ export class TiledMapView {
   constructor(private readonly source: TiledMapSource) {
     const { map } = source;
     this.places = readPlaces(map);
+    this.exits = readExits(map);
+    this.spawns = readSpawns(map);
     this.props = readProps(map);
     this.features = readFeatures(map);
     this.collision = CollisionGrid.fromMap(map);

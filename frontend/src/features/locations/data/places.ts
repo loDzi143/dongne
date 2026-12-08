@@ -7,7 +7,7 @@ import type { Place, PlaceKind, PlaceKindStyle } from '@/features/locations/type
  * `placeId` in the map) and it appears in the panel; the components need no changes.
  */
 export const PLACES: readonly Place[] = [
-  { id: 'cafe', kind: 'cafe', name: { ru: 'Кафе', en: 'Cafe' }, nameKo: '카페', isOpen: false },
+  { id: 'cafe', kind: 'cafe', name: { ru: 'Кафе', en: 'Cafe' }, nameKo: '카페', isOpen: true },
   { id: 'hotel', kind: 'hotel', name: { ru: 'Отель', en: 'Hotel' }, nameKo: '호텔', isOpen: false },
   {
     id: 'seven-eleven',

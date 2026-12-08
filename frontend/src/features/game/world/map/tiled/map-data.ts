@@ -267,3 +267,80 @@ export function readFeatures(map: TiledMap): MapFeature[] {
     };
   });
 }
+
+/** An interactive exit doorway inside an interior map. */
+export interface MapExit {
+  id: string;
+  targetLocation: string;
+  /** Clickable doorway & mat bounds in world pixels. */
+  bounds: { x: number; y: number; width: number; height: number };
+  /** Walkable point right in front of the door for click-to-exit A* routing. */
+  approach: { x: number; y: number };
+  /** Area that triggers exit when the player walks onto it manually. */
+  trigger: { x: number; y: number; width: number; height: number };
+}
+
+export function readExits(map: TiledMap): MapExit[] {
+  const layer = findObjectLayer(map, MAP_LAYERS.interactive);
+  if (!layer) return [];
+  return layer.objects.flatMap((object) => {
+    if (object.type !== 'exit') return [];
+    const exitId = propertyOf(object, 'exitId');
+    const targetLocation = propertyOf(object, 'targetLocation');
+    const approachX = propertyOf(object, 'approachX');
+    const approachY = propertyOf(object, 'approachY');
+    const triggerX = propertyOf(object, 'triggerX');
+    const triggerY = propertyOf(object, 'triggerY');
+    const triggerW = propertyOf(object, 'triggerW');
+    const triggerH = propertyOf(object, 'triggerH');
+    return [
+      {
+        id: typeof exitId === 'string' ? exitId : object.name || 'exit',
+        targetLocation: typeof targetLocation === 'string' ? targetLocation : 'town',
+        bounds: { x: object.x, y: object.y, width: object.width, height: object.height },
+        approach: {
+          x: typeof approachX === 'number' ? approachX : object.x + object.width / 2,
+          y: typeof approachY === 'number' ? approachY : object.y + object.height / 2,
+        },
+        trigger: {
+          x: typeof triggerX === 'number' ? triggerX : object.x,
+          y: typeof triggerY === 'number' ? triggerY : object.y,
+          width: typeof triggerW === 'number' ? triggerW : object.width,
+          height: typeof triggerH === 'number' ? triggerH : object.height,
+        },
+      },
+    ];
+  });
+}
+
+export type SpawnFacing = 'up' | 'down' | 'left' | 'right';
+
+/** Named player spawn point authored on a map. */
+export interface MapSpawn {
+  id: string;
+  position: { x: number; y: number };
+  facing: SpawnFacing;
+}
+
+const VALID_FACINGS: ReadonlySet<string> = new Set(['up', 'down', 'left', 'right']);
+
+export function readSpawns(map: TiledMap): MapSpawn[] {
+  const layer = findObjectLayer(map, MAP_LAYERS.interactive);
+  if (!layer) return [];
+  return layer.objects.flatMap((object) => {
+    if (object.type !== 'spawn') return [];
+    const spawnId = propertyOf(object, 'spawnId');
+    const rawFacing = propertyOf(object, 'facing');
+    const facing: SpawnFacing =
+      typeof rawFacing === 'string' && VALID_FACINGS.has(rawFacing)
+        ? (rawFacing as SpawnFacing)
+        : 'up';
+    return [
+      {
+        id: typeof spawnId === 'string' ? spawnId : object.name || 'default',
+        position: { x: object.x, y: object.y },
+        facing,
+      },
+    ];
+  });
+}

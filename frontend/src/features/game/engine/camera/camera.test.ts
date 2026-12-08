@@ -126,4 +126,16 @@ describe('Camera', () => {
     expect(Number.isInteger(x * 2)).toBe(true);
     expect(Number.isInteger(y * 2)).toBe(true);
   });
+
+  it('updates world bounds and clamps center when switching to an interior map', () => {
+    const camera = createCamera();
+    const changed = camera.setWorldSize(
+      { width: 288, height: 224 },
+      { scale: 2, center: { x: 144, y: 187 } },
+    );
+    expect(changed).toBe(true);
+    expect(camera.scale).toBe(2);
+    // Half viewport at scale 2 is 100x75, so y=187 clamps to 224 - 75 = 149
+    expect(camera.position).toEqual({ x: 144, y: 149 });
+  });
 });

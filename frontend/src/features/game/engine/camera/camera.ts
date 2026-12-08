@@ -44,6 +44,7 @@ export interface CameraTransform {
 export class Camera {
   /** World-space point shown at the viewport centre. */
   private center: Point;
+  private worldSize: Size;
   private level = 1;
   private viewport: Size = { width: 0, height: 0 };
   private resolution = 1;
@@ -51,7 +52,8 @@ export class Camera {
 
   constructor(options: CameraOptions) {
     this.options = options;
-    this.center = { x: options.worldSize.width / 2, y: options.worldSize.height / 2 };
+    this.worldSize = { ...options.worldSize };
+    this.center = { x: this.worldSize.width / 2, y: this.worldSize.height / 2 };
   }
 
   /** CSS pixels per world pixel. */
@@ -96,7 +98,7 @@ export class Camera {
 
   /** The largest level at which the whole world fits inside the viewport. */
   fitLevel(): number {
-    const { width, height } = this.options.worldSize;
+    const { width, height } = this.worldSize;
     if (this.viewport.width <= 0 || this.viewport.height <= 0) return this.minLevel;
     const cssScale = Math.min(this.viewport.width / width, this.viewport.height / height);
     return clamp(levelAtMost(cssScale * this.resolution), this.minLevel, this.maxLevel);
@@ -107,10 +109,38 @@ export class Camera {
     const previousLevel = this.level;
     this.level = this.fitLevel();
     this.centerOn({
-      x: this.options.worldSize.width / 2,
-      y: this.options.worldSize.height / 2,
+      x: this.worldSize.width / 2,
+      y: this.worldSize.height / 2,
     });
     return previousLevel !== this.level;
+  }
+
+  /**
+   * Switches the camera to a new world size (e.g. entering an interior or returning to town).
+   * Optionally refits or applies a target CSS scale and centres on a point. Returns true if zoom changed.
+   */
+  setWorldSize(
+    worldSize: Size,
+    options: { refit?: boolean; scale?: number; center?: Point } = {},
+  ): boolean {
+    const previousScale = this.scale;
+    this.worldSize = { ...worldSize };
+    if (options.scale !== undefined) {
+      this.level = clamp(
+        nearestLevel(options.scale * this.resolution),
+        this.minLevel,
+        this.maxLevel,
+      );
+    } else if (options.refit) {
+      this.level = this.fitLevel();
+    } else {
+      this.level = clamp(this.level, this.minLevel, this.maxLevel);
+    }
+    this.center = options.center
+      ? { ...options.center }
+      : { x: this.worldSize.width / 2, y: this.worldSize.height / 2 };
+    this.clampCenter();
+    return previousScale !== this.scale;
   }
 
   panBy(screenDx: number, screenDy: number): void {
@@ -198,7 +228,7 @@ export class Camera {
   private clampCenter(): void {
     const halfW = this.viewport.width / 2 / this.scale;
     const halfH = this.viewport.height / 2 / this.scale;
-    const { width, height } = this.options.worldSize;
+    const { width, height } = this.worldSize;
     this.center = {
       x: clamp(this.center.x, halfW, width - halfW),
       y: clamp(this.center.y, halfH, height - halfH),

@@ -12,7 +12,7 @@ from typing import Dict, List, Tuple
 from PIL import Image
 
 from common import h
-from people import DIRS, Look, broom, compose, sitting, with_phone
+from people import DIRS, Look, brew, broom, compose, sitting, with_phone
 
 RESIDENTS: Dict[str, Look] = {
     # 대학생: black hair, navy hoodie, jeans, a mustard backpack
@@ -96,8 +96,17 @@ RESIDENTS: Dict[str, Look] = {
         skin=(h('#f6c29a'), h('#dca47e')),
         top=(h('#9a3f55'), h('#7c2f43')), bottom=(h('#5a4a6e'), h('#463a58')),
         shoes=(h('#3d2f2a'), h('#2a201c')), outfit=('apron', 'dots'),
-        outfit_colors={'apron': (h('#f4efe6'), h('#f4efe6')), 'pattern': (h('#d8b0c8'), h('#d8b0c8'))},
+        outfit_colors={'apron': (h('#f4efe6'), h('#dcd6cb')), 'pattern': (h('#d8b0c8'), h('#d8b0c8'))},
         carry=(), carry_colors={'c': (h('#d9b26a'), h('#8a5a3c'))},
+    ),
+    # 카페 바리스타 지성: warm dark-brown hair, cream shirt, cafe-green apron, dark slacks
+    'barista': Look(
+        hair_style='short', hair=(h('#4a3228'), h('#322019')),
+        skin=(h('#ffd3a8'), h('#efb48c')),
+        top=(h('#f5efe4'), h('#dfd6c5')), bottom=(h('#3a3648'), h('#292636')),
+        shoes=(h('#3d2f2a'), h('#2a201c')), outfit=('apron',),
+        outfit_colors={'apron': (h('#2f6e4b'), h('#225238'))},
+        carry=(), carry_colors={'c': (h('#b07a4f'), h('#7a4a2b'))},
     ),
 }
 
@@ -150,6 +159,13 @@ def frames_for(name: str, look: Look) -> Tuple[Dict[str, Image.Image], Dict[str,
             frames[key] = compose(look, 'down', 0, extra=broom(phase))
             keys.append(key)
         anims[f'{name}/sweep'] = [keys[0], keys[1], keys[2], keys[1]]
+    if name == 'barista':
+        keys = []
+        for phase in range(4):
+            key = f'{name}/brew-{phase}'
+            frames[key] = compose(look, 'down', 0, extra=brew(phase))
+            keys.append(key)
+        anims[f'{name}/brew'] = [keys[0], keys[1], keys[1], keys[2], keys[2], keys[3], keys[3]]
     return frames, anims
 
 

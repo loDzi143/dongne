@@ -28,6 +28,8 @@ export class PlayerView {
   private readonly anims = new Map<string, Texture[]>();
   private pulseTime = 0;
   private reducedMotion = false;
+  private transitionOffsetY = 0;
+  private transitionAlpha = 1;
 
   constructor(
     assets: AmbientAssets,
@@ -60,6 +62,18 @@ export class PlayerView {
     this.reducedMotion = reduced;
   }
 
+  /** Applies a temporary vertical step offset & fade during doorway entry/exit animations. */
+  setTransitionVisual(offsetY: number, alpha: number): void {
+    this.transitionOffsetY = offsetY;
+    this.transitionAlpha = alpha;
+    this.container.alpha = alpha;
+  }
+
+  /** Moves the player display container into another scene's depth-sorted `objects` layer. */
+  attachTo(parent: Container): void {
+    parent.addChild(this.container);
+  }
+
   sync(snapshot: PlayerSnapshot, dt: number, moveSpeed: number): void {
     const key = `${snapshot.state}-${snapshot.facing}`;
     const frames = this.anims.get(key) ?? this.anims.get(`idle-${snapshot.facing}`);
@@ -85,9 +99,10 @@ export class PlayerView {
     }
 
     const rx = Math.round(snapshot.position.x);
-    const ry = Math.round(snapshot.position.y);
+    const ry = Math.round(snapshot.position.y + this.transitionOffsetY);
     this.container.position.set(rx, ry);
-    this.container.zIndex = ry + DEPTH_RANK.actor + PLAYER_DEPTH_BIAS;
+    this.container.alpha = this.transitionAlpha;
+    this.container.zIndex = Math.round(snapshot.position.y) + DEPTH_RANK.actor + PLAYER_DEPTH_BIAS;
   }
 
   destroy(): void {

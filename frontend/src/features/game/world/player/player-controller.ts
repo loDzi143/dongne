@@ -34,10 +34,11 @@ export class PlayerController {
   private path: Point[] = [];
   private destination: Point | null = null;
   private pendingTarget: InteractionTarget | null = null;
+  private locked = false;
   private readonly interactionListeners = new Set<InteractionListener>();
 
   constructor(
-    private readonly navigation: PlayerNavigation,
+    private navigation: PlayerNavigation,
     config: PlayerConfig,
   ) {
     this.pos = { ...config.spawn };
@@ -73,6 +74,37 @@ export class PlayerController {
     return this.speed;
   }
 
+  get isLocked(): boolean {
+    return this.locked;
+  }
+
+  /** Locks or unlocks all player movement (e.g. during location entry/exit transitions). */
+  setLocked(locked: boolean): void {
+    this.locked = locked;
+    if (locked) {
+      this.manualInput = { x: 0, y: 0 };
+      this.cancelAutoMove();
+      this.state = 'idle';
+    }
+  }
+
+  setFacing(facing: Direction): void {
+    this.facing = facing;
+  }
+
+  /**
+   * Moves the player controller to another map (e.g. entering an interior or returning to town)
+   * without recreating listeners or duplicating movement logic.
+   */
+  transfer(navigation: PlayerNavigation, config: { spawn: Point; facing?: Direction }): void {
+    this.navigation = navigation;
+    this.pos = { ...config.spawn };
+    this.facing = config.facing ?? 'down';
+    this.manualInput = { x: 0, y: 0 };
+    this.cancelAutoMove();
+    this.state = 'idle';
+  }
+
   snapshot(): PlayerSnapshot {
     return {
       position: this.position,
@@ -95,6 +127,10 @@ export class PlayerController {
    * Any non-zero manual input cancels active click-to-move auto-navigation.
    */
   setManualInput(vector: Point): void {
+    if (this.locked) {
+      this.manualInput = { x: 0, y: 0 };
+      return;
+    }
     const mag = Math.hypot(vector.x, vector.y);
     if (mag < INPUT_DEADZONE) {
       this.manualInput = { x: 0, y: 0 };
@@ -112,6 +148,7 @@ export class PlayerController {
    * Returns true if a valid path was found (or the player is already at the target).
    */
   moveToPoint(worldPoint: Point, target?: InteractionTarget): boolean {
+    if (this.locked) return false;
     const waypoints = this.navigation.findPath(this.pos, worldPoint);
     if (!waypoints || waypoints.length === 0) return false;
 
@@ -136,6 +173,10 @@ export class PlayerController {
 
   /** Advances movement by `rawDt` seconds (clamped for tab-switch safety). */
   update(rawDt: number): void {
+    if (this.locked) {
+      this.state = 'idle';
+      return;
+    }
     const dt = Math.min(MAX_DT, Math.max(0, rawDt));
     if (dt === 0) return;
 
@@ -219,8 +260,12 @@ export class PlayerController {
   }
 
   private arriveAtTarget(target: InteractionTarget): void {
-    const lookPoint = target.kind === 'place' ? target.place.door : target.position;
-    this.facing = directionOf(lookPoint.x - this.pos.x, lookPoint.y - this.pos.y, this.facing);
+    if (target.kind === 'exit') {
+      this.facing = 'down';
+    } else {
+      const lookPoint = target.kind === 'place' ? target.place.door : target.position;
+      this.facing = directionOf(lookPoint.x - this.pos.x, lookPoint.y - this.pos.y, this.facing);
+    }
     for (const listener of this.interactionListeners) listener(target);
   }
 }

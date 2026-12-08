@@ -118,4 +118,33 @@ describe('PlayerController', () => {
     expect(arrived).toEqual(['cafe']);
     expect(player.direction).toBe('up');
   });
+
+  it('blocks manual and automatic movement while locked during a location transition', () => {
+    const { nav, player, spawn } = createSetup();
+    const target = nav.cellToWorld({ col: 4, row: 1 });
+
+    player.setLocked(true);
+    expect(player.isLocked).toBe(true);
+    expect(player.moveToPoint(target)).toBe(false);
+
+    player.setManualInput({ x: 1, y: 0 });
+    player.update(0.05);
+    expect(player.position).toEqual(spawn);
+    expect(player.animationState).toBe('idle');
+
+    player.setLocked(false);
+    expect(player.moveToPoint(target)).toBe(true);
+  });
+
+  it('transfers cleanly to a new navigation map with spawn position and facing', () => {
+    const { player } = createSetup();
+    const interior = createSetup(['####', '#..#', '#..#', '####']);
+    const interiorSpawn = interior.nav.cellToWorld({ col: 1, row: 2 });
+
+    player.transfer(interior.nav, { spawn: interiorSpawn, facing: 'up' });
+    expect(player.position).toEqual(interiorSpawn);
+    expect(player.direction).toBe('up');
+    expect(player.isAutoMoving).toBe(false);
+    expect(player.animationState).toBe('idle');
+  });
 });

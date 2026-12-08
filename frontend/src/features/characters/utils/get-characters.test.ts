@@ -1,25 +1,28 @@
 import { CHARACTER_PROFILES } from '@/features/characters/data/character-profiles';
 import { NPC_DEFINITIONS } from '@/features/game/world/ambient/npcs/npc-definitions';
+import { INTERIOR_NPC_DEFINITIONS } from '@/features/game/world/locations/location-registry';
 
 import { getCharacters } from './get-characters';
 
+const ALL_NPCS = [...NPC_DEFINITIONS, ...INTERIOR_NPC_DEFINITIONS];
+
 describe('getCharacters', () => {
-  it('gives every NPC on the map exactly one profile', () => {
-    const npcIds = NPC_DEFINITIONS.map((npc) => npc.id).sort();
+  it('gives every NPC (outdoors and inside places) exactly one profile', () => {
+    const npcIds = ALL_NPCS.map((npc) => npc.id).sort();
     expect(Object.keys(CHARACTER_PROFILES).sort()).toEqual(npcIds);
   });
 
-  it('keeps NPC ids, sprites and map order', () => {
-    const characters = getCharacters(NPC_DEFINITIONS);
-    expect(characters).toHaveLength(NPC_DEFINITIONS.length);
+  it('keeps NPC ids, sprites and authored order', () => {
+    const characters = getCharacters(ALL_NPCS);
+    expect(characters).toHaveLength(ALL_NPCS.length);
     characters.forEach((character, index) => {
-      expect(character.id).toBe(NPC_DEFINITIONS[index]?.id);
-      expect(character.sprite).toBe(NPC_DEFINITIONS[index]?.sprite);
+      expect(character.id).toBe(ALL_NPCS[index]?.id);
+      expect(character.sprite).toBe(ALL_NPCS[index]?.sprite);
     });
   });
 
   it('gives every resident a unique Korean name and bio', () => {
-    const characters = getCharacters(NPC_DEFINITIONS);
+    const characters = getCharacters(ALL_NPCS);
     expect(new Set(characters.map((c) => c.nameKo)).size).toBe(characters.length);
     for (const language of ['ru', 'en'] as const) {
       expect(new Set(characters.map((c) => c.bio[language])).size).toBe(characters.length);

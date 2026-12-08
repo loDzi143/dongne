@@ -2,14 +2,14 @@
 
 Shares the Kenney RPG Urban Pack body proportions and outline weight with the town, so the
 hero fits organically into Dotori-dong, while standing out at a glance with a warm amber jacket
-(the palette's "you are here" lamp-amber accent), a cream knit scarf, a jade crossbody satchel
-and a small hair tuft on top. Rendered without a baked ground shadow because `PlayerView` draws
-the ground shadow and subtle animated player ring directly beneath the sprite.
+(the palette's "you are here" lamp-amber accent), a cream knit scarf and a small hair tuft on
+top. Rendered without a baked ground shadow because `PlayerView` draws the ground shadow and
+subtle animated player ring directly beneath the sprite.
 """
 
 from __future__ import annotations
 
-from typing import Callable, Dict, List, Optional, Tuple
+from typing import Dict, List, Optional, Tuple
 
 from PIL import Image
 
@@ -20,7 +20,6 @@ from people import (
     Grid,
     Look,
     _mirror,
-    carry_grid,
     dress_body,
     head_grid,
     kenney_body,
@@ -38,8 +37,6 @@ PLAYER_LOOK = Look(
     top=(h('#f0a42a'), h('#cf8018')),
     bottom=(h('#36496e'), h('#263552')),
     shoes=(h('#f8f6fa'), h('#d95b4b')),
-    carry=('shoulder-bag',),
-    carry_colors={'c': (h('#2f9688'), h('#207066'))},
     outline=h('#3b2738'),
 )
 
@@ -118,20 +115,14 @@ def _compose_player(direction: str, pose: int, blink: bool = False) -> Image.Ima
     body = dress_body(PLAYER_LOOK, body, direction, head_top)
     head = head_grid(PLAYER_LOOK, direction, head_top, blink)
 
-    bag = carry_grid('shoulder-bag', direction, head_top + 8)
     merged: Grid = {}
-    if base_dir == 'left':
-        merged.update(bag)
     merged.update(body)
     merged.update(head)
-    if base_dir != 'left':
-        for k, r in bag.items():
-            merged[k] = r
 
     _add_tuft(merged, direction, head_top)
     _add_scarf(merged, direction, head_top, pose)
 
-    base_color = palette_for(PLAYER_LOOK, dict(PLAYER_LOOK.carry_colors))
+    base_color = palette_for(PLAYER_LOOK, {})
 
     def color(role: str) -> Optional[Color]:
         if role == 'f':

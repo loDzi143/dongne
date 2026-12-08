@@ -1,5 +1,7 @@
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import { ArrowLeft } from 'lucide-react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
 
+import { Button } from '@/components/ui/button/button';
 import { mediaQueries } from '@/config/breakpoints';
 import { GameControls } from '@/features/game/components/game-controls/game-controls';
 import { VirtualJoystick } from '@/features/game/components/virtual-joystick/virtual-joystick';
@@ -7,6 +9,7 @@ import type { GameEngine } from '@/features/game/engine/game-engine';
 import { useGameStore } from '@/features/game/stores/game-store';
 import type { Point } from '@/features/game/types/game-types';
 import { DEFAULT_WORLD, WORLD_PALETTES } from '@/features/game/world/map/world-config';
+import { PLACE_KIND_STYLES, PLACES } from '@/features/locations/data/places';
 import { useResolvedTheme } from '@/features/settings/hooks/use-resolved-theme';
 import { useSettingsStore } from '@/features/settings/stores/settings-store';
 import { useMediaQuery } from '@/hooks/use-media-query';
@@ -27,18 +30,23 @@ interface GameViewportProps {
    * and edge to edge with only the zoom controls, and the tile grid stays off.
    */
   chrome?: boolean;
+  /** Optional callback receiving the live engine instance for sibling UI controls (e.g. side panel). */
+  onEngineChange?: (engine: GameEngine | null) => void;
 }
 
 /**
- * The window onto the town. Owns the engine instance for its lifetime and forwards UI
- * settings (theme, grid) to it as commands.
+ * The window onto the town and its interiors. Owns the engine instance for its lifetime and
+ * forwards UI settings (theme, grid) to it as commands.
  */
-export function GameViewport({ chrome = true }: GameViewportProps) {
+export function GameViewport({ chrome = true, onEngineChange }: GameViewportProps) {
   const hostRef = useRef<HTMLDivElement>(null);
   const [engine, setEngine] = useState<GameEngine | null>(null);
   const status = useGameStore((state) => state.status);
+  const location = useGameStore((state) => state.location);
+  const isTransitioning = useGameStore((state) => state.isTransitioning);
   const setStatus = useGameStore((state) => state.setStatus);
   const setZoom = useGameStore((state) => state.setZoom);
+  const setLocationState = useGameStore((state) => state.setLocationState);
   const gridSetting = useSettingsStore((state) => state.showGrid);
   const showGrid = chrome && gridSetting;
   const palette = WORLD_PALETTES[useResolvedTheme()];
@@ -46,8 +54,16 @@ export function GameViewport({ chrome = true }: GameViewportProps) {
   const isTouchDevice = useMediaQuery('(pointer: coarse)');
   const isSheetOpen = useUiStore((state) => state.isSheetOpen);
   const showJoystick = isCompact || isTouchDevice;
-  const { t } = useI18n();
+  const { t, localize } = useI18n();
   const [initialOptions] = useState(() => ({ world: DEFAULT_WORLD, palette, showGrid }));
+
+  const handleEngineChange = useCallback(
+    (nextEngine: GameEngine | null) => {
+      setEngine(nextEngine);
+      onEngineChange?.(nextEngine);
+    },
+    [onEngineChange],
+  );
 
   const handleJoystickChange = useCallback(
     (vector: Point) => {
@@ -61,23 +77,30 @@ export function GameViewport({ chrome = true }: GameViewportProps) {
     return () => {
       setStatus('idle');
       setZoom(null);
+      setLocationState('town', false);
     };
-  }, [setStatus, setZoom]);
+  }, [setStatus, setZoom, setLocationState]);
 
   useEffect(() => {
     if (!engine) return;
     let active = true;
     setZoom(engine.getZoom());
+    const initialLoc = engine.getLocationState();
+    setLocationState(initialLoc.location, initialLoc.isTransitioning);
     // Keep the loading screen until the map art is drawn (the engine logs any load error).
     void engine.loaded.then(() => {
       if (active) setStatus('ready');
     });
-    const unsubscribe = engine.onZoomChange(setZoom);
+    const unsubscribeZoom = engine.onZoomChange(setZoom);
+    const unsubscribeLocation = engine.onLocationChange(({ location: loc, isTransitioning: tx }) => {
+      setLocationState(loc, tx);
+    });
     return () => {
       active = false;
-      unsubscribe();
+      unsubscribeZoom();
+      unsubscribeLocation();
     };
-  }, [engine, setStatus, setZoom]);
+  }, [engine, setStatus, setZoom, setLocationState]);
 
   useEffect(() => {
     engine?.setGridVisible(showGrid);
@@ -96,6 +119,10 @@ export function GameViewport({ chrome = true }: GameViewportProps) {
     });
   }, [engine, t]);
 
+  const activePlace = location === 'town' ? null : (PLACES.find((p) => p.id === location) ?? null);
+  const activeStyle = activePlace ? PLACE_KIND_STYLES[activePlace.kind] : null;
+  const ActiveIcon = activeStyle?.icon;
+
   return (
     <section className={cx(styles.viewport, !chrome && styles.bare)} aria-label={t.map.label}>
       <div ref={hostRef} className={styles.host}>
@@ -103,7 +130,7 @@ export function GameViewport({ chrome = true }: GameViewportProps) {
           <GameCanvas
             hostRef={hostRef}
             initialOptions={initialOptions}
-            onEngineChange={setEngine}
+            onEngineChange={handleEngineChange}
           />
         </Suspense>
       </div>
@@ -126,7 +153,37 @@ export function GameViewport({ chrome = true }: GameViewportProps) {
 
       {engine && status === 'ready' && (
         <>
-          {chrome && <p className={styles.hint}>{t.map.hint}</p>}
+          {activePlace && activeStyle && ActiveIcon && (
+            <div
+              className={styles.locationBar}
+              role="region"
+              aria-label={t.places.currentLocation}
+              style={{ '--tint': activeStyle.tint } as CSSProperties}
+            >
+              <span className={styles.locationIcon} aria-hidden="true">
+                <ActiveIcon strokeWidth={2} />
+              </span>
+              <div className={styles.locationNames}>
+                <span className={styles.locationName}>{localize(activePlace.name)}</span>
+                <span className={styles.locationKo} lang="ko">
+                  {activePlace.nameKo}
+                </span>
+              </div>
+              <Button
+                size="sm"
+                variant="secondary"
+                icon={ArrowLeft}
+                disabled={isTransitioning}
+                onClick={() => {
+                  engine.exitInterior();
+                }}
+              >
+                {t.places.backToTown}
+              </Button>
+            </div>
+          )}
+
+          {chrome && !activePlace && <p className={styles.hint}>{t.map.hint}</p>}
           {showJoystick && (
             <div className={styles.joystick}>
               <VirtualJoystick

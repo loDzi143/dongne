@@ -1,4 +1,5 @@
 import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 
 import { PLACES } from '@/features/locations/data/places';
 import { useLanguageStore } from '@/i18n/language-store';
@@ -10,33 +11,58 @@ describe('PlacesList', () => {
     useLanguageStore.setState({ language: 'ru' });
   });
 
-  it('lists every place with its Korean name and an inactive Enter button', () => {
-    render(<PlacesList places={PLACES} />);
+  it('lists every place with its Korean name, enabling Enter for the open cafe and keeping others disabled', () => {
+    render(<PlacesList places={PLACES} onEnter={() => undefined} />);
     const items = screen.getAllByRole('listitem');
     expect(items).toHaveLength(3);
 
     const cafe = items[0];
-    if (!cafe) throw new Error('no cafe');
+    const hotel = items[1];
+    if (!cafe || !hotel) throw new Error('missing places');
     expect(within(cafe).getByRole('heading')).toHaveTextContent('Кафе');
     expect(within(cafe).getByText('카페')).toHaveAttribute('lang', 'ko');
-    expect(within(cafe).getByRole('button', { name: 'Войти: Кафе' })).toBeDisabled();
+    expect(within(cafe).getByRole('button', { name: 'Войти: Кафе' })).toBeEnabled();
+    expect(within(hotel).getByRole('button', { name: 'Войти: Отель' })).toBeDisabled();
   });
 
-  it('enables Enter for open places', () => {
+  it('hides the Enter button and shows Exit while the player is inside the cafe', async () => {
+    const user = userEvent.setup();
+    const onExit = vi.fn();
     render(
       <PlacesList
-        places={[
-          { id: 'x', kind: 'cafe', name: { ru: 'Кафе', en: 'Cafe' }, nameKo: '카페', isOpen: true },
-        ]}
+        places={PLACES}
+        currentLocation="cafe"
         onEnter={() => undefined}
+        onExit={onExit}
       />,
     );
-    expect(screen.getByRole('button', { name: 'Войти: Кафе' })).toBeEnabled();
+
+    expect(screen.queryByRole('button', { name: 'Войти: Кафе' })).not.toBeInTheDocument();
+    expect(screen.getByText('Вы здесь')).toBeInTheDocument();
+
+    const exitBtn = screen.getByRole('button', { name: 'Выйти: Кафе' });
+    expect(exitBtn).toBeEnabled();
+    await user.click(exitBtn);
+    expect(onExit).toHaveBeenCalledTimes(1);
+  });
+
+  it('disables Enter and Exit controls during a location transition', () => {
+    render(
+      <PlacesList
+        places={PLACES}
+        currentLocation="town"
+        isTransitioning
+        onEnter={() => undefined}
+        onExit={() => undefined}
+      />,
+    );
+    expect(screen.getByRole('button', { name: 'Войти: Кафе' })).toBeDisabled();
   });
 
   it('follows the interface language', () => {
     useLanguageStore.setState({ language: 'en' });
-    render(<PlacesList places={PLACES} />);
+    render(<PlacesList places={PLACES} onEnter={() => undefined} />);
+    expect(screen.getByRole('button', { name: 'Enter: Cafe' })).toBeEnabled();
     expect(screen.getByRole('button', { name: 'Enter: Hotel' })).toBeDisabled();
     expect(screen.getByText('7-Eleven')).toHaveAttribute('lang', 'ko');
   });

@@ -28,6 +28,11 @@ export class DestinationMarker {
     this.reducedMotion = reduced;
   }
 
+  /** Moves the destination ring into another scene's `ground` layer. */
+  attachTo(parent: Container): void {
+    parent.addChild(this.container);
+  }
+
   update(destination: Point | null, dt: number): void {
     if (!destination) {
       this.container.visible = false;

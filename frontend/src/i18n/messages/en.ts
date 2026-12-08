@@ -20,7 +20,12 @@ export const en = {
       `${String(count)} ${count === 1 ? 'spot' : 'spots'} around ${district}`,
     enter: 'Enter',
     enterLabel: (place: string) => `Enter: ${place}`,
-    note: 'Doors open soon: you’ll step inside and order in Korean.',
+    exit: 'Exit',
+    exitLabel: (place: string) => `Exit: ${place}`,
+    here: 'Here',
+    backToTown: 'Back to town',
+    currentLocation: 'Current location',
+    note: 'More doors open soon: step into the cafe now, and other spots are on the way.',
   },
   characters: {
     title: 'Neighbours',

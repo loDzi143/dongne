@@ -1,15 +1,18 @@
 import type { Point } from '@/features/game/types/game-types';
 import type { Direction } from '@/features/game/world/ambient/core/ambient-types';
-import type { MapPlace } from '@/features/game/world/map/tiled/map-data';
+import type { MapExit, MapPlace } from '@/features/game/world/map/tiled/map-data';
 
 export type PlayerAnimationState = 'idle' | 'walk';
 
 /**
  * Semantic world target the player can walk up to and interact with.
- * Kept generic so dialogue (NPCs) and interior entry (places) plug straight into arrival events.
+ * Kept generic so dialogue (NPCs), interior entry (places) and interior exits plug straight into
+ * arrival events.
  */
 export type InteractionTarget =
-  { kind: 'place'; place: MapPlace } | { kind: 'npc'; npcId: string; position: Point };
+  | { kind: 'place'; place: MapPlace }
+  | { kind: 'npc'; npcId: string; position: Point }
+  | { kind: 'exit'; exit: MapExit };
 
 export type InteractionListener = (target: InteractionTarget) => void;
 

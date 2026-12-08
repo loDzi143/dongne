@@ -302,11 +302,17 @@ def dress_body(look: Look, body: Grid, direction: str, head_top: int) -> Grid:
         g[(8, top)] = 'w'
         g[(7, top + 1)] = 'r'
         g[(8, top + 1)] = 'r'
-    if 'apron' in look.outfit and base_dir == 'down':
-        for y in range(top, top + 3):
-            for x in range(6, 10):
-                if g.get((x, y)) in ('t', 'T', 'v', 'V'):
-                    g[(x, y)] = 'a'
+    if 'apron' in look.outfit:
+        if base_dir == 'down':
+            for y in range(top, top + 4):
+                for x in range(5, 11):
+                    if g.get((x, y)) in ('t', 'T', 'v', 'V', 'p', 'P'):
+                        g[(x, y)] = 'a' if x < 9 else 'A'
+        elif base_dir == 'left':
+            for y in range(top + 1, top + 4):
+                for x in range(5, 8):
+                    if g.get((x, y)) in ('t', 'T', 'p', 'P'):
+                        g[(x, y)] = 'a'
     return g
 
 
@@ -383,14 +389,14 @@ def palette_for(look: Look, item_colors: Dict[str, Tuple[Color, Color]]) -> Call
         'p': look.bottom[0], 'P': look.bottom[1],
         's': look.shoes[0], 'S': look.shoes[1],
         'g': h('#2a2430'), 'w': h('#f4f2f6'), 'r': h('#c8403f'), 'z': h('#9fe3ff'),
-        'a': h('#f4f2f6'), 'd': h('#f4f2f6'),
+        'a': h('#f4f2f6'), 'A': h('#dcd6cb'), 'd': h('#f4f2f6'),
     }
     c1, c2 = look.hat_colors
     out['y'], out['Y'] = c1, c2
     out['c'], out['C'] = c1, c2
     out['G'] = h('#9d97b8')
     for key, (a, b) in look.outfit_colors.items():
-        letters = {'skirt': 'qQ', 'vest': 'vV', 'pattern': 'dd', 'apron': 'aa', 'stripes': 'ww'}[key]
+        letters = {'skirt': 'qQ', 'vest': 'vV', 'pattern': 'dd', 'apron': 'aA', 'stripes': 'ww'}[key]
         out[letters[0]], out[letters[1]] = a, b
     if look.legs:
         out['l'], out['L'] = look.legs
@@ -540,6 +546,60 @@ def broom(phase: int) -> Callable[[Grid, int], Grid]:
             g[(bx + dx, foot + 1)] = 'c'
         g[(bx, foot)] = 'c'
         g[(hx, top + 1)] = 'k'
+        return g
+
+    return apply
+
+
+def brew(phase: int) -> Callable[[Grid, int], Grid]:
+    """Barista making coffee: tamping, steaming milk, pouring latte, and serving a warm cup."""
+
+    def apply(merged: Grid, head_top: int) -> Grid:
+        g = dict(merged)
+        top = head_top + 8
+        # Slight attentive head gaze down while preparing coffee on phases 0-2.
+        if phase in (0, 1, 2):
+            for (x, y), r in list(g.items()):
+                if r == 'e' and y == head_top + 5:
+                    g[(x, y)] = 'K'
+        if phase == 0:
+            # Reaching slightly left with portafilter / pitcher
+            g[(4, top + 1)] = 'k'
+            g[(5, top + 1)] = 'G'
+            g[(6, top + 1)] = 'G'
+            g[(7, top + 1)] = 'C'
+            g[(10, top + 2)] = 'k'
+        elif phase == 1:
+            # Steaming pitcher held at chest with rising milk-foam steam
+            g[(6, top + 1)] = 'k'
+            g[(9, top + 1)] = 'k'
+            g[(7, top + 1)] = 'G'
+            g[(8, top + 1)] = 'G'
+            g[(7, top + 2)] = 'C'
+            g[(8, top + 2)] = 'C'
+            g[(7, top - 1)] = 'w'
+            g[(8, top - 2)] = 'w'
+        elif phase == 2:
+            # Pouring steamed milk into a ceramic cup
+            g[(5, top + 1)] = 'k'
+            g[(6, top + 1)] = 'G'
+            g[(10, top + 2)] = 'k'
+            g[(8, top + 2)] = 'w'
+            g[(9, top + 2)] = 'w'
+            g[(8, top + 3)] = 'C'
+            g[(9, top + 3)] = 'C'
+            g[(7, top + 1)] = 'w'
+            g[(8, top)] = 'w'
+        else:
+            # Warm finished coffee cup held forward with gentle steam curl
+            g[(6, top + 2)] = 'k'
+            g[(9, top + 2)] = 'k'
+            g[(7, top + 1)] = 'w'
+            g[(8, top + 1)] = 'w'
+            g[(7, top + 2)] = 'c'
+            g[(8, top + 2)] = 'c'
+            g[(8, top)] = 'w'
+            g[(7, top - 1)] = 'w'
         return g
 
     return apply

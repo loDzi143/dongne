@@ -97,4 +97,13 @@ export const CHARACTER_PROFILES: Readonly<Record<string, CharacterProfile>> = {
       en: 'Has lived on the same alley for fifty years and sweeps her doorstep twice a day. Makes the best kimchi on the block and expects you to come back for more.',
     },
   },
+  'barista-jiseong': {
+    nameKo: '한지성',
+    nameLocalized: { ru: 'Хан Джисон', en: 'Han Ji-seong' },
+    role: { ru: 'Бариста кафе', en: 'Cafe barista' },
+    bio: {
+      ru: 'Заваривает фильтр-кофе и эспрессо в уютном угловом кафе квартала. Помнит любимый напиток каждого соседа и всегда рад спокойно помочь с первым заказом по-корейски.',
+      en: 'Brews pour-overs and espresso at the neighbourhood corner cafe. Remembers every regular’s favourite drink and is always happy to walk you through your first order in Korean.',
+    },
+  },
 };
