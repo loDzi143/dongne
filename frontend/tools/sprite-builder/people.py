@@ -164,7 +164,7 @@ class Look:
     hat: Optional[str] = None  # 'cap' | 'beanie'
     hat_colors: Tuple[Color, Color] = (h('#d9473f'), h('#a83430'))
     extras: Sequence[str] = ()  # head extras: 'bun', 'ponytail', 'perm', 'bald', 'glasses', 'headphones'
-    outfit: Sequence[str] = ()  # 'coat', 'skirt', 'vest', 'collar', 'stripes', 'dots', 'plaid', 'apron'
+    outfit: Sequence[str] = ()  # 'coat', 'skirt', 'vest', 'collar', 'stripes', 'dots', 'plaid', 'apron', 'badge'
     outfit_colors: Dict[str, Tuple[Color, Color]] = field(default_factory=dict)
     legs: Optional[Tuple[Color, Color]] = None  # tights/socks under a skirt
     carry: Sequence[str] = ()  # 'backpack', 'shoulder-bag', 'plastic-bag', 'cup', 'cane'
@@ -313,6 +313,19 @@ def dress_body(look: Look, body: Grid, direction: str, head_top: int) -> Grid:
                 for x in range(5, 8):
                     if g.get((x, y)) in ('t', 'T', 'p', 'P'):
                         g[(x, y)] = 'a'
+    # Brass name badge on the chest. `y`/`Y` are the unused hat colours when there is no hat.
+    if 'badge' in look.outfit:
+        if base_dir == 'down':
+            g[(10, top + 1)] = 'y'
+            g[(11, top + 1)] = 'Y'
+            g[(10, top + 2)] = 'O'
+            g[(11, top + 2)] = 'w'
+        elif base_dir == 'up':
+            g[(5, top + 1)] = 'y'
+            g[(5, top + 2)] = 'Y'
+        elif base_dir == 'left':
+            g[(9, top + 1)] = 'y'
+            g[(9, top + 2)] = 'Y'
     return g
 
 
@@ -600,6 +613,86 @@ def brew(phase: int) -> Callable[[Grid, int], Grid]:
             g[(8, top + 2)] = 'c'
             g[(8, top)] = 'w'
             g[(7, top - 1)] = 'w'
+        return g
+
+    return apply
+
+
+def scan(phase: int) -> Callable[[Grid, int], Grid]:
+    """Convenience-store clerk: scan a barcode, then hold out a shopping bag."""
+
+    def apply(merged: Grid, head_top: int) -> Grid:
+        g = dict(merged)
+        top = head_top + 8
+        if phase in (0, 1, 2):
+            for (x, y), r in list(g.items()):
+                if r == 'e' and y == head_top + 5:
+                    g[(x, y)] = 'K'
+        if phase == 0:
+            g[(5, top + 2)] = 'k'
+            g[(10, top + 1)] = 'k'
+            g[(11, top + 1)] = 'g'
+            g[(12, top + 1)] = 'g'
+            g[(12, top + 2)] = 'g'
+        elif phase == 1:
+            g[(5, top + 2)] = 'k'
+            g[(10, top + 1)] = 'k'
+            g[(11, top + 1)] = 'g'
+            g[(12, top + 1)] = 'r'
+            g[(13, top + 1)] = 'r'
+        elif phase == 2:
+            g[(5, top + 1)] = 'k'
+            g[(10, top + 1)] = 'k'
+            for x in range(6, 10):
+                g[(x, top + 2)] = 'w'
+            g[(7, top + 3)] = 'w'
+            g[(8, top + 3)] = 'w'
+        else:
+            g[(6, top + 2)] = 'k'
+            g[(9, top + 2)] = 'k'
+            g[(7, top + 1)] = 'w'
+            g[(8, top + 1)] = 'w'
+            g[(7, top + 2)] = 'w'
+            g[(8, top + 2)] = 'O'
+        return g
+
+    return apply
+
+
+def desk(phase: int) -> Callable[[Grid, int], Grid]:
+    """Hotel receptionist: glance at the monitor, then offer a key card."""
+
+    def apply(merged: Grid, head_top: int) -> Grid:
+        g = dict(merged)
+        top = head_top + 8
+        if phase in (0, 1, 2):
+            for (x, y), r in list(g.items()):
+                if r == 'e' and y == head_top + 5:
+                    g[(x, y)] = 'K'
+        if phase == 0:
+            g[(5, top + 2)] = 'k'
+            g[(10, top + 2)] = 'k'
+            g[(6, top + 2)] = 'g'
+            g[(7, top + 2)] = 'z'
+            g[(8, top + 2)] = 'g'
+        elif phase == 1:
+            g[(6, top + 1)] = 'k'
+            g[(9, top + 1)] = 'k'
+            g[(7, top + 2)] = 'w'
+            g[(8, top + 2)] = 'y'
+        elif phase == 2:
+            g[(5, top + 1)] = 'k'
+            g[(10, top + 2)] = 'k'
+            g[(6, top + 2)] = 'w'
+            g[(7, top + 2)] = 'w'
+            g[(8, top + 2)] = 'Y'
+        else:
+            g[(6, top + 1)] = 'k'
+            g[(9, top + 1)] = 'k'
+            g[(7, top + 1)] = 'w'
+            g[(8, top + 1)] = 'y'
+            g[(7, top + 2)] = 'w'
+            g[(8, top + 2)] = 'O'
         return g
 
     return apply

@@ -1,7 +1,7 @@
 import type { CharacterProfile } from '@/features/characters/types/character-types';
 
 /**
- * Profiles of the ten residents of Dotori-dong, by NPC id. Where they walk, how they look and
+ * Profiles of the neighbours of Dotori-dong, by NPC id. Where they walk, how they look and
  * what they do on the map stays in the NPC definitions; this is only who they are.
  * Names are written in Russian practical transcription and in Revised Romanization.
  * A test checks that every NPC has exactly one profile.
@@ -95,6 +95,24 @@ export const CHARACTER_PROFILES: Readonly<Record<string, CharacterProfile>> = {
     bio: {
       ru: 'Пятьдесят лет живёт в одном и том же переулке и дважды в день подметает у порога. Готовит лучшее кимчи в квартале и ждёт, что вы вернётесь за добавкой.',
       en: 'Has lived on the same alley for fifty years and sweeps her doorstep twice a day. Makes the best kimchi on the block and expects you to come back for more.',
+    },
+  },
+  'clerk-hyeonjin': {
+    nameKo: '황현진',
+    nameLocalized: { ru: 'Хван Хёнджин', en: 'Hwang Hyeon-jin' },
+    role: { ru: 'Продавец 7-Eleven', en: '7-Eleven clerk' },
+    bio: {
+      ru: 'Держит ночную смену в квартальном 7-Eleven. Знает, какой рамён только что привезли, и без лишних слов подогреет кимпаб. В кассе всегда найдётся мелочь на автобус.',
+      en: 'Works the night shift at the neighbourhood 7-Eleven. Knows which ramyeon just came in and will heat a kimbap without being asked. Always has bus change in the till.',
+    },
+  },
+  'receptionist-minho': {
+    nameKo: '이민호',
+    nameLocalized: { ru: 'Ли Минхо', en: 'Lee Min-ho' },
+    role: { ru: 'Администратор отеля', en: 'Hotel receptionist' },
+    bio: {
+      ru: 'Встречает гостей за стойкой городского отеля. Помнит, кто просил тихий номер, и всегда найдёт запасной ключ-карту, не повышая голоса.',
+      en: 'Meets guests at the desk of the neighbourhood hotel. Remembers who asked for a quiet room and can always find a spare key card without raising his voice.',
     },
   },
   'barista-jiseong': {

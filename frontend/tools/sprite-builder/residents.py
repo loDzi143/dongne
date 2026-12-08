@@ -12,7 +12,7 @@ from typing import Dict, List, Tuple
 from PIL import Image
 
 from common import h
-from people import DIRS, Look, brew, broom, compose, sitting, with_phone
+from people import DIRS, Look, brew, broom, compose, desk, scan, sitting, with_phone
 
 RESIDENTS: Dict[str, Look] = {
     # 대학생: black hair, navy hoodie, jeans, a mustard backpack
@@ -99,6 +99,27 @@ RESIDENTS: Dict[str, Look] = {
         outfit_colors={'apron': (h('#f4efe6'), h('#dcd6cb')), 'pattern': (h('#d8b0c8'), h('#d8b0c8'))},
         carry=(), carry_colors={'c': (h('#d9b26a'), h('#8a5a3c'))},
     ),
+    # 편의점 점원 현진: orange cap and vest over a white shirt, the 7-Eleven till uniform
+    'clerk': Look(
+        hair_style='short', hair=(h('#2a2420'), h('#1a1614')),
+        skin=(h('#ffd3a8'), h('#efb48c')),
+        hat='cap', hat_colors=(h('#f47a20'), h('#d46512')),
+        top=(h('#f7f4ee'), h('#e4dfd4')), bottom=(h('#2c3a4a'), h('#1e2a36')),
+        shoes=(h('#2a2420'), h('#1a1614')), outfit=('vest', 'collar'),
+        outfit_colors={'vest': (h('#f47a20'), h('#d46512'))},
+        carry=(), carry_colors={'c': (h('#1a8a4a'), h('#106a37'))},
+    ),
+    # 호텔 프런트 민호: neat black hair, white shirt, navy vest, brass name badge
+    'receptionist': Look(
+        hair_style='short', hair=(h('#2a2420'), h('#1a1614')),
+        skin=(h('#ffd3a8'), h('#efb48c')),
+        top=(h('#f7f4ee'), h('#e4dfd4')), bottom=(h('#2c3144'), h('#1e2433')),
+        shoes=(h('#2a2420'), h('#1a1614')),
+        hat_colors=(h('#e2b04a'), h('#b38328')),
+        outfit=('vest', 'badge'),
+        outfit_colors={'vest': (h('#2c4a84'), h('#1e3564'))},
+        carry=(), carry_colors={'c': (h('#e2b04a'), h('#b38328'))},
+    ),
     # 카페 바리스타 지성: warm dark-brown hair, cream shirt, cafe-green apron, dark slacks
     'barista': Look(
         hair_style='short', hair=(h('#4a3228'), h('#322019')),
@@ -166,6 +187,20 @@ def frames_for(name: str, look: Look) -> Tuple[Dict[str, Image.Image], Dict[str,
             frames[key] = compose(look, 'down', 0, extra=brew(phase))
             keys.append(key)
         anims[f'{name}/brew'] = [keys[0], keys[1], keys[1], keys[2], keys[2], keys[3], keys[3]]
+    if name == 'clerk':
+        keys = []
+        for phase in range(4):
+            key = f'{name}/scan-{phase}'
+            frames[key] = compose(look, 'down', 0, extra=scan(phase))
+            keys.append(key)
+        anims[f'{name}/scan'] = [keys[0], keys[1], keys[1], keys[2], keys[2], keys[3], keys[3]]
+    if name == 'receptionist':
+        keys = []
+        for phase in range(4):
+            key = f'{name}/desk-{phase}'
+            frames[key] = compose(look, 'down', 0, extra=desk(phase))
+            keys.append(key)
+        anims[f'{name}/desk'] = [keys[0], keys[1], keys[1], keys[2], keys[2], keys[3], keys[3]]
     return frames, anims
 
 

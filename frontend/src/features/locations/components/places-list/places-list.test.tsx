@@ -11,18 +11,24 @@ describe('PlacesList', () => {
     useLanguageStore.setState({ language: 'ru' });
   });
 
-  it('lists every place with its Korean name, enabling Enter for the open cafe and keeping others disabled', () => {
+  it('lists every place with its Korean name and an enabled Enter button', () => {
     render(<PlacesList places={PLACES} onEnter={() => undefined} />);
     const items = screen.getAllByRole('listitem');
     expect(items).toHaveLength(3);
 
     const cafe = items[0];
     const hotel = items[1];
-    if (!cafe || !hotel) throw new Error('missing places');
+    const store = items[2];
+    if (!cafe || !hotel || !store) throw new Error('missing places');
     expect(within(cafe).getByRole('heading')).toHaveTextContent('Кафе');
     expect(within(cafe).getByText('카페')).toHaveAttribute('lang', 'ko');
     expect(within(cafe).getByRole('button', { name: 'Войти: Кафе' })).toBeEnabled();
-    expect(within(hotel).getByRole('button', { name: 'Войти: Отель' })).toBeDisabled();
+    expect(within(hotel).getByRole('heading')).toHaveTextContent('Отель');
+    expect(within(hotel).getByText('호텔')).toHaveAttribute('lang', 'ko');
+    expect(within(hotel).getByRole('button', { name: 'Войти: Отель' })).toBeEnabled();
+    expect(within(store).getByRole('heading')).toHaveTextContent('7-Eleven');
+    expect(within(store).getByText('세븐일레븐')).toHaveAttribute('lang', 'ko');
+    expect(within(store).getByRole('button', { name: 'Войти: 7-Eleven' })).toBeEnabled();
   });
 
   it('hides the Enter button and shows Exit while the player is inside the cafe', async () => {
@@ -63,7 +69,8 @@ describe('PlacesList', () => {
     useLanguageStore.setState({ language: 'en' });
     render(<PlacesList places={PLACES} onEnter={() => undefined} />);
     expect(screen.getByRole('button', { name: 'Enter: Cafe' })).toBeEnabled();
-    expect(screen.getByRole('button', { name: 'Enter: Hotel' })).toBeDisabled();
-    expect(screen.getByText('7-Eleven')).toHaveAttribute('lang', 'ko');
+    expect(screen.getByRole('button', { name: 'Enter: Hotel' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Enter: 7-Eleven' })).toBeEnabled();
+    expect(screen.getByText('세븐일레븐')).toHaveAttribute('lang', 'ko');
   });
 });

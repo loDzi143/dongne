@@ -8,18 +8,18 @@ import type { Place, PlaceKind, PlaceKindStyle } from '@/features/locations/type
  */
 export const PLACES: readonly Place[] = [
   { id: 'cafe', kind: 'cafe', name: { ru: 'Кафе', en: 'Cafe' }, nameKo: '카페', isOpen: true },
-  { id: 'hotel', kind: 'hotel', name: { ru: 'Отель', en: 'Hotel' }, nameKo: '호텔', isOpen: false },
+  { id: 'hotel', kind: 'hotel', name: { ru: 'Отель', en: 'Hotel' }, nameKo: '호텔', isOpen: true },
   {
     id: 'seven-eleven',
     kind: 'store',
-    name: { ru: 'Магазин', en: 'Store' },
-    nameKo: '7-Eleven',
-    isOpen: false,
+    name: { ru: '7-Eleven', en: '7-Eleven' },
+    nameKo: '세븐일레븐',
+    isOpen: true,
   },
 ];
 
 export const PLACE_KIND_STYLES: Record<PlaceKind, PlaceKindStyle> = {
   cafe: { icon: Coffee, tint: '#b8774a' },
   hotel: { icon: BedDouble, tint: '#3f63a8' },
-  store: { icon: Store, tint: '#2f7a55' },
+  store: { icon: Store, tint: '#e06a16' },
 };

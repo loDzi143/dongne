@@ -4,7 +4,11 @@ import type { AmbientAssets } from '@/features/game/world/ambient/core/ambient-a
 import type { Rect } from '@/features/game/world/ambient/core/ambient-types';
 import { createRandom } from '@/features/game/world/ambient/core/random';
 import { InteriorNpc } from '@/features/game/world/ambient/npcs/interior-npc';
-import { DustMotes, Steam, type SteamSource } from '@/features/game/world/ambient/scenery/particles';
+import {
+  DustMotes,
+  Steam,
+  type SteamSource,
+} from '@/features/game/world/ambient/scenery/particles';
 import type { TiledMapView } from '@/features/game/world/map/tiled/tiled-map-view';
 
 import type { InteriorNpcDefinition } from './location-types';
@@ -54,24 +58,24 @@ export class InteriorWorld {
           depth: 4 * 16,
           every: [0.9, 1.8],
         });
-      } else if (feature.kind === 'shop-window') {
+      } else if (feature.kind === 'shop-window' || feature.kind === 'fridge-glow') {
+        const cool = feature.kind === 'fridge-glow';
         const glow = new Sprite(assets.texture('fx/pixel'));
-        glow.label = 'interior:window-glow';
+        glow.label = cool ? 'interior:fridge-glow' : 'interior:window-glow';
         glow.eventMode = 'none';
         glow.position.set(feature.x, feature.y);
         glow.width = feature.width;
         glow.height = feature.height;
-        glow.tint = 0xffe4a0;
+        glow.tint = cool ? 0xc8f0ff : 0xffe4a0;
         glow.blendMode = 'add';
-        glow.alpha = 0.09;
+        glow.alpha = cool ? 0.1 : 0.09;
         glow.zIndex = 33;
         objects.addChild(glow);
         this.windowGlows.push(glow);
       }
     }
 
-    this.steam =
-      steamSources.length > 0 ? new Steam(objects, assets, steamSources, random) : null;
+    this.steam = steamSources.length > 0 ? new Steam(objects, assets, steamSources, random) : null;
     this.dust = new DustMotes(atmosphere, assets, 5, random);
 
     const exit = map.exits[0];

@@ -7,7 +7,7 @@ import type { TiledMapSource } from '@/features/game/world/map/tiled/tiled-types
  * Playable locations in the game. Add new interior ids here and register them in
  * `location-registry.ts` as additional buildings open up.
  */
-export type LocationId = 'town' | 'cafe';
+export type LocationId = 'town' | 'cafe' | 'seven-eleven' | 'hotel';
 
 export type InteriorLocationId = Exclude<LocationId, 'town'>;
 

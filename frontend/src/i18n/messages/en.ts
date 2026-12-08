@@ -25,7 +25,7 @@ export const en = {
     here: 'Here',
     backToTown: 'Back to town',
     currentLocation: 'Current location',
-    note: 'More doors open soon: step into the cafe now, and other spots are on the way.',
+    note: 'Some doors on this street are still closed.',
   },
   characters: {
     title: 'Neighbours',
