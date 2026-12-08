@@ -45,6 +45,19 @@
   }
 }
 
+.joystick {
+  position: absolute;
+  left: calc(var(--space-4) + var(--safe-left));
+  bottom: calc(var(--space-4) + var(--safe-bottom));
+  z-index: 5;
+
+  // Clear the floating mobile navigation dock centered along the bottom edge.
+  @include compact-only {
+    left: calc(var(--space-3) + var(--safe-left));
+    bottom: calc(var(--safe-bottom) + var(--space-3) + 64px);
+  }
+}
+
 .hint {
   position: absolute;
   top: var(--space-3);

@@ -9,18 +9,23 @@ export interface CameraIntents {
   /** Absolute zoom request from a pinch, relative to the zoom at gesture start. */
   pinch(scaleFactor: number, anchor: Point, gestureStartScale: number): void;
   currentScale(): number;
+  /** A clean single-pointer tap/click on the canvas (local CSS px), when no drag occurred. */
+  click?(point: Point): void;
 }
 
-const KEY_PAN_STEP = 48;
+/** Movement (CSS px) before a single pointer press turns from a click/tap into a map drag. */
+const DRAG_THRESHOLD = 6;
 
 /**
- * Mouse, touch, pen and keyboard input for the game canvas.
+ * Mouse, touch, pen and zoom-key input for the game canvas.
  * Uses Pointer Events so one code path serves every input type.
  */
 export class PointerController {
   private readonly pointers = new Map<number, Point>();
   private pinchStart: (PinchState & { scale: number }) | null = null;
   private lastPinchCenter: Point | null = null;
+  private tapOrigin: { pointerId: number; point: Point } | null = null;
+  private dragged = false;
   private readonly abort = new AbortController();
 
   constructor(
@@ -30,9 +35,9 @@ export class PointerController {
     const { signal } = this.abort;
     element.addEventListener('pointerdown', this.onPointerDown, { signal });
     element.addEventListener('pointermove', this.onPointerMove, { signal });
-    element.addEventListener('pointerup', this.onPointerEnd, { signal });
-    element.addEventListener('pointercancel', this.onPointerEnd, { signal });
-    element.addEventListener('lostpointercapture', this.onPointerEnd, { signal });
+    element.addEventListener('pointerup', this.onPointerUp, { signal });
+    element.addEventListener('pointercancel', this.onPointerCancel, { signal });
+    element.addEventListener('lostpointercapture', this.onPointerCancel, { signal });
     element.addEventListener('wheel', this.onWheel, { signal, passive: false });
     element.addEventListener('keydown', this.onKeyDown, { signal });
   }
@@ -40,6 +45,7 @@ export class PointerController {
   destroy(): void {
     this.abort.abort();
     this.pointers.clear();
+    this.tapOrigin = null;
   }
 
   private localPoint(event: PointerEvent | WheelEvent): Point {
@@ -50,8 +56,17 @@ export class PointerController {
   private readonly onPointerDown = (event: PointerEvent): void => {
     if (event.pointerType === 'mouse' && event.button !== 0) return;
     this.element.setPointerCapture(event.pointerId);
-    this.pointers.set(event.pointerId, this.localPoint(event));
-    this.element.dataset.dragging = 'true';
+    const point = this.localPoint(event);
+    this.pointers.set(event.pointerId, point);
+    if (this.pointers.size === 1) {
+      this.tapOrigin = { pointerId: event.pointerId, point };
+      this.dragged = false;
+    } else {
+      // Multi-touch gesture (pinch): never emit a click on release.
+      this.tapOrigin = null;
+      this.dragged = true;
+      this.element.dataset.dragging = 'true';
+    }
     this.resetPinch();
   };
 
@@ -81,12 +96,46 @@ export class PointerController {
       return;
     }
 
+    if (!this.dragged && this.tapOrigin?.pointerId === event.pointerId) {
+      const origin = this.tapOrigin;
+      const moved = Math.hypot(point.x - origin.point.x, point.y - origin.point.y);
+      if (moved < DRAG_THRESHOLD) return;
+      this.dragged = true;
+      this.element.dataset.dragging = 'true';
+      // Pan from the original press point so there is no sudden jump past the threshold.
+      this.intents.pan(point.x - origin.point.x, point.y - origin.point.y);
+      return;
+    }
+
     this.intents.pan(point.x - previous.x, point.y - previous.y);
   };
 
-  private readonly onPointerEnd = (event: PointerEvent): void => {
+  private readonly onPointerUp = (event: PointerEvent): void => {
+    const wasTap =
+      !this.dragged &&
+      this.tapOrigin !== null &&
+      this.tapOrigin.pointerId === event.pointerId &&
+      this.pointers.size === 1;
+    const point = this.localPoint(event);
     if (!this.pointers.delete(event.pointerId)) return;
-    if (this.pointers.size === 0) delete this.element.dataset.dragging;
+    if (this.pointers.size === 0) {
+      delete this.element.dataset.dragging;
+      this.tapOrigin = null;
+      this.dragged = false;
+    }
+    this.resetPinch();
+    if (wasTap) {
+      this.intents.click?.(point);
+    }
+  };
+
+  private readonly onPointerCancel = (event: PointerEvent): void => {
+    if (!this.pointers.delete(event.pointerId)) return;
+    if (this.pointers.size === 0) {
+      delete this.element.dataset.dragging;
+      this.tapOrigin = null;
+      this.dragged = false;
+    }
     this.resetPinch();
   };
 
@@ -115,22 +164,6 @@ export class PointerController {
 
   private handleKey(key: string, center: Point): boolean {
     switch (key) {
-      case 'ArrowUp':
-      case 'w':
-        this.intents.pan(0, KEY_PAN_STEP);
-        return true;
-      case 'ArrowDown':
-      case 's':
-        this.intents.pan(0, -KEY_PAN_STEP);
-        return true;
-      case 'ArrowLeft':
-      case 'a':
-        this.intents.pan(KEY_PAN_STEP, 0);
-        return true;
-      case 'ArrowRight':
-      case 'd':
-        this.intents.pan(-KEY_PAN_STEP, 0);
-        return true;
       case '+':
       case '=':
         this.intents.zoomSteps(1, center);

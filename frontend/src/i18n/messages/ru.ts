@@ -45,8 +45,9 @@ export const ru: Messages = {
     unsupportedTitle: 'Этот браузер не может нарисовать город',
     unsupportedText:
       'Включите аппаратное ускорение или откройте Dongne в свежей версии Chrome, Safari или Firefox.',
-    hint: 'Перетаскивайте карту, чтобы осмотреться. Масштаб — щипком или колесом.',
+    hint: 'WASD или стрелки — идти, клик по карте — подойти. Перетаскивание — обзор, колесо — масштаб.',
     controls: 'Управление картой',
+    joystick: 'Управление персонажем',
     zoomLevel: 'Масштаб',
     zoomIn: 'Приблизить',
     zoomOut: 'Отдалить',
@@ -55,7 +56,7 @@ export const ru: Messages = {
     description: {
       title: (district) => `Карта района ${district}.`,
       places: (places) => `Места: ${places}.`,
-      controls: 'Стрелки — осмотреться, плюс и минус — масштаб.',
+      controls: 'WASD и стрелки — идти, клик по карте — перемещение, плюс и минус — масштаб.',
     },
   },
   notFound: {

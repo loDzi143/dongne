@@ -41,8 +41,9 @@ export const en = {
     unsupportedTitle: 'This browser can’t draw the town',
     unsupportedText:
       'Turn on hardware acceleration, or open Dongne in a recent Chrome, Safari or Firefox.',
-    hint: 'Drag to look around. Pinch or scroll to zoom.',
+    hint: 'WASD or arrows to walk, click to go there. Drag to pan, scroll to zoom.',
     controls: 'Map controls',
+    joystick: 'Move character',
     zoomLevel: 'Zoom level',
     zoomIn: 'Zoom in',
     zoomOut: 'Zoom out',
@@ -51,7 +52,7 @@ export const en = {
     description: {
       title: (district: string) => `Town map of ${district}.`,
       places: (places: string) => `Places: ${places}.`,
-      controls: 'Use arrow keys to look around, plus and minus to zoom.',
+      controls: 'Use WASD or arrow keys to walk, click the map to move, plus and minus to zoom.',
     },
   },
   notFound: {

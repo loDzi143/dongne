@@ -1,12 +1,17 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 
+import { mediaQueries } from '@/config/breakpoints';
 import { GameControls } from '@/features/game/components/game-controls/game-controls';
+import { VirtualJoystick } from '@/features/game/components/virtual-joystick/virtual-joystick';
 import type { GameEngine } from '@/features/game/engine/game-engine';
 import { useGameStore } from '@/features/game/stores/game-store';
+import type { Point } from '@/features/game/types/game-types';
 import { DEFAULT_WORLD, WORLD_PALETTES } from '@/features/game/world/map/world-config';
 import { useResolvedTheme } from '@/features/settings/hooks/use-resolved-theme';
 import { useSettingsStore } from '@/features/settings/stores/settings-store';
+import { useMediaQuery } from '@/hooks/use-media-query';
 import { useI18n } from '@/i18n/use-i18n';
+import { useUiStore } from '@/stores/ui-store';
 import { cx } from '@/utils/class-names';
 
 import styles from './game-viewport.module.scss';
@@ -37,8 +42,19 @@ export function GameViewport({ chrome = true }: GameViewportProps) {
   const gridSetting = useSettingsStore((state) => state.showGrid);
   const showGrid = chrome && gridSetting;
   const palette = WORLD_PALETTES[useResolvedTheme()];
+  const isCompact = useMediaQuery(mediaQueries.compact);
+  const isTouchDevice = useMediaQuery('(pointer: coarse)');
+  const isSheetOpen = useUiStore((state) => state.isSheetOpen);
+  const showJoystick = isCompact || isTouchDevice;
   const { t } = useI18n();
   const [initialOptions] = useState(() => ({ world: DEFAULT_WORLD, palette, showGrid }));
+
+  const handleJoystickChange = useCallback(
+    (vector: Point) => {
+      engine?.setJoystickInput(vector);
+    },
+    [engine],
+  );
 
   useEffect(() => {
     setStatus('loading');
@@ -111,6 +127,15 @@ export function GameViewport({ chrome = true }: GameViewportProps) {
       {engine && status === 'ready' && (
         <>
           {chrome && <p className={styles.hint}>{t.map.hint}</p>}
+          {showJoystick && (
+            <div className={styles.joystick}>
+              <VirtualJoystick
+                label={t.map.joystick}
+                hidden={isSheetOpen}
+                onChange={handleJoystickChange}
+              />
+            </div>
+          )}
           <div className={styles.controls}>
             <GameControls engine={engine} gridToggle={chrome} />
           </div>

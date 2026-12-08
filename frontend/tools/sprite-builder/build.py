@@ -17,6 +17,7 @@ from PIL import Image
 
 from cats import build_cats
 from common import OUT_DIR, PREVIEW_DIR
+from player import PLAYER_SPRITE, build_player
 from residents import RESIDENTS, build_residents
 from scenery import build_scenery
 from vehicles import build_vehicles
@@ -30,7 +31,7 @@ DATA = 'ambient.json'
 def anchor_for(name: str, im: Image.Image) -> Tuple[float, float]:
     """Where a frame is pinned to the world: feet, paws and wheels on the ground."""
     group = name.split('/')[0]
-    if group in RESIDENTS:
+    if group in RESIDENTS or group == PLAYER_SPRITE:
         return 0.5, 20 / im.height
     if group.startswith('cat-'):
         return 0.5, 11 / im.height
@@ -94,7 +95,7 @@ def preview(frames: Dict[str, Image.Image], anims: Dict[str, List[str]]) -> Imag
 def build() -> None:
     frames: Dict[str, Image.Image] = {}
     anims: Dict[str, List[str]] = {}
-    for f, a in (build_residents(), build_cats(), build_vehicles()):
+    for f, a in (build_player(), build_residents(), build_cats(), build_vehicles()):
         frames.update(f)
         anims.update(a)
     f, a, _ = build_scenery()

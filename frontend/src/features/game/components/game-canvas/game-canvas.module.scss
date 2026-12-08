@@ -11,8 +11,8 @@
     cursor: grabbing;
   }
 
+  &:focus,
   &:focus-visible {
-    outline: 3px solid var(--color-focus);
-    outline-offset: -6px;
+    outline: none;
   }
 }

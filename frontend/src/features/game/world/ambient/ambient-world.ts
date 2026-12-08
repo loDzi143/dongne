@@ -26,6 +26,8 @@ export interface AmbientWorldOptions {
   objects: Container;
   /** The `atmosphere` layer: dust in the air, over everything that stands. */
   atmosphere: Container;
+  /** Optional check for the playable character (e.g. to trigger automatic shop doors). */
+  isPlayerNear?: (point: { x: number; y: number }, radius: number) => boolean;
   seed?: number;
 }
 
@@ -51,7 +53,14 @@ export class AmbientWorld {
   readonly npcs: NpcSystem;
   readonly traffic: TrafficSystem;
 
-  constructor({ map, assets, objects, atmosphere, seed = Date.now() }: AmbientWorldOptions) {
+  constructor({
+    map,
+    assets,
+    objects,
+    atmosphere,
+    isPlayerNear,
+    seed = Date.now(),
+  }: AmbientWorldOptions) {
     const random = createRandom(seed);
     const grid = createWalkGrid(map);
     const doors = new Map(map.places.map((p) => [p.id, p.door]));
@@ -75,7 +84,8 @@ export class AmbientWorld {
         assets,
         map.features,
         (name) => map.buildingBottom(name),
-        (point, radius) => this.npcs.isAnyoneNear(point, radius),
+        (point, radius) =>
+          this.npcs.isAnyoneNear(point, radius) || (isPlayerNear?.(point, radius) ?? false),
         random,
       ),
     );
