@@ -1,0 +1,158 @@
+@use '@/styles/mixins' as *;
+@use '@/styles/breakpoints' as *;
+
+@mixin tight-keyboard {
+  --key-gap: 4px;
+  padding: 6px;
+  border-radius: 16px;
+}
+
+@mixin tight-row {
+  height: 36px;
+}
+
+@mixin tight-letter {
+  font-size: 15px;
+}
+
+@mixin tight-wide {
+  flex-grow: 1.85;
+  min-width: 62px;
+  font-size: 11px;
+}
+
+.keyboard {
+  --key-gap: 6px;
+
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  gap: var(--key-gap);
+  width: 100%;
+  min-width: 0;
+  margin-top: 8px;
+  padding: 8px;
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--ui-text) 4.5%, var(--ui-surface));
+
+  @include compact-only {
+    @include tight-keyboard;
+  }
+
+  // The dialogue window itself, once the player has narrowed it to 450px.
+  &.narrow {
+    @include tight-keyboard;
+  }
+}
+
+.row {
+  display: flex;
+  gap: var(--key-gap);
+  min-width: 0;
+  height: 42px;
+
+  // Phone rows are narrow, so a tall key reads as a stretched pill.
+  @include compact-only {
+    @include tight-row;
+  }
+}
+
+.narrow .row {
+  @include tight-row;
+}
+
+.key {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 100%;
+  padding: 0 2px;
+  border: 1px solid color-mix(in srgb, var(--ui-text) 10%, transparent);
+  border-radius: 10px;
+  background: var(--ui-surface);
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--ui-text) 6%, transparent);
+  color: var(--ui-text);
+  font: inherit;
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+
+  @include compact-only {
+    @include tight-letter;
+  }
+
+  &:focus-visible {
+    @include ui-focus;
+  }
+
+  &:active:not(:disabled) {
+    background: var(--ui-surface-hover);
+    box-shadow: none;
+    transform: translateY(1px);
+  }
+
+  &:disabled {
+    background: var(--ui-disabled-bg);
+    color: var(--ui-disabled-text);
+    cursor: not-allowed;
+  }
+
+  @include hover {
+    background: var(--ui-surface-hover);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &:active:not(:disabled) {
+      transform: none;
+    }
+  }
+}
+
+.wide {
+  flex-grow: 1.7;
+  min-width: 72px;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+
+  @include compact-only {
+    @include tight-wide;
+  }
+}
+
+.narrow .key {
+  @include tight-letter;
+}
+
+.narrow .wide {
+  @include tight-wide;
+}
+
+.face {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.shiftOn {
+  border-color: transparent;
+  background: var(--ui-accent-soft);
+  box-shadow: none;
+  color: var(--ui-accent);
+
+  @include hover {
+    background: var(--ui-accent-soft);
+  }
+
+  &:active:not(:disabled) {
+    background: var(--ui-accent-soft);
+  }
+}
+
+.space {
+  border-radius: 10px;
+}

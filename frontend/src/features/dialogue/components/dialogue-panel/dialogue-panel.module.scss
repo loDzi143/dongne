@@ -1,0 +1,326 @@
+@use '@/styles/mixins' as *;
+@use '@/styles/breakpoints' as *;
+
+.panel {
+  position: absolute;
+  z-index: 6;
+  right: calc(var(--space-3) + var(--safe-right));
+  bottom: calc(var(--space-3) + var(--safe-bottom));
+  left: calc(var(--space-3) + var(--safe-left));
+  display: flex;
+  flex-direction: column;
+  max-height: min(42vh, 280px);
+  padding: 10px 12px 12px;
+  border: 1px solid var(--ui-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--ui-shadow-lg);
+  isolation: isolate;
+
+  // Blur lives on a layer behind the log. On iOS, backdrop-filter on the
+  // scrolling element's ancestor swallows the touch and the log never moves.
+  &::before {
+    content: '';
+    position: absolute;
+    z-index: 0;
+    inset: 0;
+    border-radius: inherit;
+    background: color-mix(in srgb, var(--ui-surface) 94%, transparent);
+    backdrop-filter: blur(14px);
+    pointer-events: none;
+  }
+
+  > * {
+    position: relative;
+    z-index: 1;
+  }
+
+  > .resize {
+    position: absolute;
+    z-index: 2;
+  }
+
+  // The phone dock floats over the bottom of the map.
+  @include compact-only {
+    bottom: calc(var(--safe-bottom) + 84px);
+  }
+
+  @media (min-width: 960px) {
+    right: auto;
+    left: 50%;
+    width: min(680px, calc(100% - var(--space-8)));
+    transform: translateX(-50%);
+  }
+}
+
+.placed {
+  right: auto;
+  bottom: auto;
+  transform: none;
+
+  @include compact-only {
+    bottom: auto;
+  }
+}
+
+// The log gives up height so the field and the keyboard stay inside the map.
+.withKeyboard {
+  max-height: calc(100% - var(--space-4));
+  overflow: hidden;
+
+  @include compact-only {
+    max-height: calc(100% - 92px);
+  }
+
+  .transcript {
+    min-height: 0;
+  }
+}
+
+.header {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.drag {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 28px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--ui-text-subtle);
+  cursor: grab;
+  touch-action: none;
+
+  svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  &:active {
+    cursor: grabbing;
+  }
+
+  &:focus-visible {
+    @include ui-focus;
+  }
+
+  @include hover {
+    background: var(--ui-surface-muted);
+    color: var(--ui-text);
+  }
+}
+
+.titles {
+  flex: 1;
+  min-width: 0;
+}
+
+.name {
+  margin: 0;
+  overflow: hidden;
+  color: var(--ui-text);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sub {
+  overflow: hidden;
+  color: var(--ui-text-muted);
+  font-size: var(--text-xs);
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.resize {
+  position: absolute;
+  // Sit under the header so the grip does not cover the log or the keyboard.
+  top: 48px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: ew-resize;
+  touch-action: none;
+
+  &::before {
+    content: '';
+    width: 4px;
+    height: 28px;
+    border-radius: 999px;
+    background: var(--ui-border-strong);
+  }
+
+  &:focus-visible {
+    @include ui-focus;
+  }
+
+  @include hover {
+    &::before {
+      background: var(--ui-text-muted);
+    }
+  }
+}
+
+.resizeLeft {
+  left: 0;
+}
+
+.resizeRight {
+  right: 0;
+}
+
+.transcript {
+  // A block scrollport, not a flex column. iOS drops the touch pan when the
+  // same element is both display:flex and the overflow scroller.
+  display: block;
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: 148px;
+  margin: 8px 0;
+  padding-right: 4px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  // iOS treats overflow:auto as non-scrollable until the layer exists.
+  // A permanent scrollport keeps the finger pan.
+  @include compact-only {
+    overflow-y: scroll;
+  }
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: var(--ui-border-strong) transparent;
+}
+
+.composer {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 8px;
+}
+
+.keyboardToggle {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--ui-text-muted);
+  cursor: pointer;
+
+  svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  &:focus-visible {
+    @include ui-focus;
+  }
+
+  @include hover {
+    background: var(--ui-surface-hover);
+    color: var(--ui-text);
+  }
+
+  @media (pointer: coarse) {
+    width: var(--touch-target);
+    height: var(--touch-target);
+  }
+}
+
+.keyboardOn {
+  background: var(--ui-accent-soft);
+  color: var(--ui-accent);
+
+  @include hover {
+    background: var(--ui-accent-soft);
+    color: var(--ui-accent);
+  }
+}
+
+.send {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--ui-accent);
+  color: var(--ui-accent-ink);
+  cursor: pointer;
+
+  svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  &:focus-visible {
+    @include ui-focus;
+  }
+
+  &:disabled {
+    background: var(--ui-disabled-bg);
+    color: var(--ui-disabled-text);
+    cursor: not-allowed;
+  }
+
+  @include hover {
+    background: var(--ui-accent-hover);
+  }
+
+  @media (pointer: coarse) {
+    width: var(--touch-target);
+    height: var(--touch-target);
+  }
+}
+
+.input {
+  flex: 1;
+  min-width: 0;
+  height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--ui-border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--ui-surface);
+  color: var(--ui-text);
+  font: inherit;
+  // 16px keeps iOS from zooming the map when the field is focused.
+  font-size: 16px;
+
+  &::placeholder {
+    color: var(--ui-text-subtle);
+  }
+
+  &:focus-visible {
+    @include ui-focus;
+  }
+
+  &:disabled {
+    background: var(--ui-disabled-bg);
+    color: var(--ui-disabled-text);
+  }
+
+  @media (pointer: coarse) {
+    height: var(--touch-target);
+  }
+}

@@ -11,6 +11,8 @@ export interface CameraIntents {
   currentScale(): number;
   /** A clean single-pointer tap/click on the canvas (local CSS px), when no drag occurred. */
   click?(point: Point): void;
+  /** Pointer resting on the canvas. Null when it leaves. Not fired while dragging. */
+  hover?(point: Point | null): void;
 }
 
 /** Movement (CSS px) before a single pointer press turns from a click/tap into a map drag. */
@@ -35,6 +37,8 @@ export class PointerController {
     const { signal } = this.abort;
     element.addEventListener('pointerdown', this.onPointerDown, { signal });
     element.addEventListener('pointermove', this.onPointerMove, { signal });
+    element.addEventListener('pointermove', this.onHoverMove, { signal });
+    element.addEventListener('pointerleave', this.onHoverLeave, { signal });
     element.addEventListener('pointerup', this.onPointerUp, { signal });
     element.addEventListener('pointercancel', this.onPointerCancel, { signal });
     element.addEventListener('lostpointercapture', this.onPointerCancel, { signal });
@@ -52,6 +56,15 @@ export class PointerController {
     const rect = this.element.getBoundingClientRect();
     return { x: event.clientX - rect.left, y: event.clientY - rect.top };
   }
+
+  private readonly onHoverMove = (event: PointerEvent): void => {
+    if (this.pointers.size > 0 || event.pointerType === 'touch') return;
+    this.intents.hover?.(this.localPoint(event));
+  };
+
+  private readonly onHoverLeave = (): void => {
+    this.intents.hover?.(null);
+  };
 
   private readonly onPointerDown = (event: PointerEvent): void => {
     if (event.pointerType === 'mouse' && event.button !== 0) return;

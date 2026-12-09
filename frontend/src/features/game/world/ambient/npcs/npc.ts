@@ -63,6 +63,8 @@ export class Npc {
   /** False while the 'npcs' category is switched off. */
   private shown = true;
   private exiting = false;
+  /** Frozen in place for a conversation. The route resumes from the same step afterwards. */
+  private dialogueHold = false;
   /** Small personal offset so two people on one route do not tread the same pixel line. */
   private readonly offset: Point;
   private readonly idleFps: number;
@@ -112,7 +114,25 @@ export class Npc {
   }
 
   get moving(): boolean {
-    return this.state.kind === 'walk';
+    return this.state.kind === 'walk' && !this.dialogueHold;
+  }
+
+  get direction(): Direction {
+    return this.dir;
+  }
+
+  /** Stops the route where they stand. A walking pose switches to idle; a seated pose stays. */
+  holdDialogue(): void {
+    this.dialogueHold = true;
+  }
+
+  setFacing(direction: Direction): void {
+    this.dir = direction;
+  }
+
+  /** Continues the route that was in progress when the conversation started. */
+  releaseDialogue(): void {
+    this.dialogueHold = false;
   }
 
   setVisible(visible: boolean): void {
@@ -121,6 +141,10 @@ export class Npc {
   }
 
   update(dt: number): void {
+    if (this.dialogueHold) {
+      this.drawHeld(dt);
+      return;
+    }
     const s = this.state;
     switch (s.kind) {
       case 'sit':
@@ -397,6 +421,22 @@ export class Npc {
     const goal = this.hidden ? 0 : 1;
     this.opacity =
       goal > this.opacity ? Math.min(1, this.opacity + dt * 4) : Math.max(0, this.opacity - dt * 4);
+    this.placeSprite();
+  }
+
+  /** Idle facing the hero, without advancing the route. A sitter keeps the bench pose. */
+  private drawHeld(dt: number): void {
+    if (this.state.kind !== 'sit') {
+      const idle = this.anim(`idle-${this.dir}`);
+      if (idle) {
+        this.player.play(idle, this.idleFps);
+        this.player.update(dt);
+      }
+    }
+    this.placeSprite();
+  }
+
+  private placeSprite(): void {
     this.sprite.alpha = this.opacity;
     this.sprite.visible = this.shown && this.opacity > 0;
     this.sprite.position.set(Math.round(this.pos.x), Math.round(this.pos.y));

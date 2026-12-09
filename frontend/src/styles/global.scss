@@ -22,8 +22,9 @@ html {
 body {
   margin: 0;
   // The app is a fixed game screen: the document itself never scrolls.
+  // overscroll-behavior is left alone: `none` on the body makes iOS ignore
+  // touch pans inside nested scrollers such as the dialogue log.
   overflow: hidden;
-  overscroll-behavior: none;
   background: var(--color-app-bg);
   color: var(--color-text);
   font-family: var(--font-body);

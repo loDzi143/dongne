@@ -33,12 +33,16 @@ describe('getCharacters', () => {
     for (const { nameKo } of characters) expect(nameKo).toMatch(/^[가-힣]{3}$/);
   });
 
-  it('only lets players talk to interactive NPCs', () => {
-    const [first] = NPC_DEFINITIONS;
-    if (!first) throw new Error('no NPCs');
-    const [ambient] = getCharacters([first]);
-    const [interactive] = getCharacters([{ ...first, kind: 'interactive' }]);
-    expect(ambient?.canTalk).toBe(false);
-    expect(interactive?.canTalk).toBe(true);
+  it('lets every resident be talked to in the place they live', () => {
+    const characters = getCharacters(ALL_NPCS);
+    expect(characters.every((character) => character.canTalk)).toBe(true);
+    expect(characters.find((character) => character.id === 'student-minjun')?.home).toBe('town');
+    expect(characters.find((character) => character.id === 'barista-jiseong')?.home).toBe('cafe');
+    expect(characters.find((character) => character.id === 'receptionist-minho')?.home).toBe(
+      'hotel',
+    );
+    expect(characters.find((character) => character.id === 'clerk-hyeonjin')?.home).toBe(
+      'seven-eleven',
+    );
   });
 });

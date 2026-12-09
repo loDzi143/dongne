@@ -11,6 +11,17 @@
   overflow: hidden;
 }
 
+.compact {
+  width: 42px;
+  height: 42px;
+  border-radius: var(--radius-md);
+
+  // The frame is taller than this tile. Shift it up so the face, not only the hair, sits inside.
+  .sprite {
+    top: -8px;
+  }
+}
+
 // The sprite is pixel art: scaled by whole numbers with no smoothing, cut off at the waist.
 .sprite {
   position: absolute;

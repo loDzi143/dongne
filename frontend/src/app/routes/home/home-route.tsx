@@ -6,7 +6,8 @@ import type { PanelSection } from '@/components/layout/side-panel/panel-section'
 import { SidePanel } from '@/components/layout/side-panel/side-panel';
 import { appConfig } from '@/config/app-config';
 import { mediaQueries } from '@/config/breakpoints';
-import { CharactersList } from '@/features/characters/components/characters-list/characters-list';
+import { CharactersPanel } from '@/features/characters/components/characters-panel/characters-panel';
+import type { Character } from '@/features/characters/types/character-types';
 import { getCharacters } from '@/features/characters/utils/get-characters';
 import { GameViewport } from '@/features/game/components/game-viewport/game-viewport';
 import type { GameEngine } from '@/features/game/engine/game-engine';
@@ -59,6 +60,14 @@ export function HomeRoute() {
     if (started) dismissOverlayPanel();
   }, [dismissOverlayPanel]);
 
+  const handleTalk = useCallback(
+    (character: Character) => {
+      const started = engineRef.current?.beginDialogue(character.id) ?? false;
+      if (started) dismissOverlayPanel();
+    },
+    [dismissOverlayPanel],
+  );
+
   const sections = useMemo<readonly PanelSection[]>(
     () => [
       {
@@ -83,7 +92,7 @@ export function HomeRoute() {
         titleKo: '이웃',
         icon: UsersRound,
         subtitle: t.characters.subtitle(CHARACTERS.length, t.district),
-        content: <CharactersList characters={CHARACTERS} />,
+        content: <CharactersPanel characters={CHARACTERS} onTalk={handleTalk} />,
       },
       {
         id: 'profile',
@@ -93,7 +102,7 @@ export function HomeRoute() {
         content: <ProfilePlaceholder />,
       },
     ],
-    [t, location, isTransitioning, handleEnterPlace, handleExitLocation],
+    [t, location, isTransitioning, handleEnterPlace, handleExitLocation, handleTalk],
   );
 
   return (

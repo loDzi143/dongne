@@ -6,6 +6,7 @@ import {
   portraitFrameName,
   type SpriteAtlas,
 } from '@/features/characters/utils/sprite-frames';
+import { cx } from '@/utils/class-names';
 
 import styles from './character-avatar.module.scss';
 
@@ -27,7 +28,7 @@ const SPRITE_TINTS: Readonly<Record<string, string>> = {
 };
 
 /** The resident's own map sprite, framed as a head-and-shoulders portrait. */
-export function CharacterAvatar({ sprite }: { sprite: string }) {
+export function CharacterAvatar({ sprite, compact = false }: { sprite: string; compact?: boolean }) {
   const [atlas, setAtlas] = useState<SpriteAtlas | null>(null);
 
   useEffect(() => {
@@ -44,7 +45,11 @@ export function CharacterAvatar({ sprite }: { sprite: string }) {
   const tint = SPRITE_TINTS[sprite] ?? '#6b6a7a';
 
   return (
-    <span className={styles.avatar} style={{ '--tint': tint } as CSSProperties} aria-hidden="true">
+    <span
+      className={cx(styles.avatar, compact && styles.compact)}
+      style={{ '--tint': tint } as CSSProperties}
+      aria-hidden="true"
+    >
       {atlas && frame && (
         <span
           className={styles.sprite}

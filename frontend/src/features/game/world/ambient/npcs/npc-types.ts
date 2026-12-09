@@ -2,9 +2,9 @@ import type { Direction } from '../core/ambient-types';
 import type { Cell } from '../core/walk-grid';
 
 /**
- * `ambient` residents only live their lives in the background. `interactive` is reserved for
- * neighbours the player will be able to talk to later; the type exists now so a resident can
- * be promoted without changing how they move.
+ * `ambient` residents keep walking their routes in the background. `interactive` is reserved
+ * for a resident who should leave that schedule later. Talking is not gated on this flag:
+ * every profiled neighbour can be spoken to.
  */
 export type NpcKind = 'ambient' | 'interactive';
 

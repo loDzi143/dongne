@@ -33,8 +33,16 @@
   inset: 0;
 }
 
+.talking {
+  .controls {
+    top: calc(var(--space-3) + var(--safe-top));
+    bottom: auto;
+  }
+}
+
 .controls {
   position: absolute;
+  z-index: 5;
   right: calc(var(--space-3) + var(--safe-right));
   bottom: calc(var(--space-3) + var(--safe-bottom));
 

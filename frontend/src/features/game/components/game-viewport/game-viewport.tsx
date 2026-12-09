@@ -1,8 +1,19 @@
 import { ArrowLeft } from 'lucide-react';
-import { lazy, Suspense, useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
+import {
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+} from 'react';
 
 import { Button } from '@/components/ui/button/button';
 import { mediaQueries } from '@/config/breakpoints';
+import { DialogueOverlay } from '@/features/dialogue/components/dialogue-overlay/dialogue-overlay';
+import { DialoguePanel } from '@/features/dialogue/components/dialogue-panel/dialogue-panel';
+import { useDialogueStore } from '@/features/dialogue/dialogue-store';
 import { GameControls } from '@/features/game/components/game-controls/game-controls';
 import { VirtualJoystick } from '@/features/game/components/virtual-joystick/virtual-joystick';
 import type { GameEngine } from '@/features/game/engine/game-engine';
@@ -53,7 +64,8 @@ export function GameViewport({ chrome = true, onEngineChange }: GameViewportProp
   const isCompact = useMediaQuery(mediaQueries.compact);
   const isTouchDevice = useMediaQuery('(pointer: coarse)');
   const isSheetOpen = useUiStore((state) => state.isSheetOpen);
-  const showJoystick = isCompact || isTouchDevice;
+  const dialoguePhase = useDialogueStore((state) => state.phase);
+  const showJoystick = (isCompact || isTouchDevice) && dialoguePhase !== 'dialogue';
   const { t, localize } = useI18n();
   const [initialOptions] = useState(() => ({ world: DEFAULT_WORLD, palette, showGrid }));
 
@@ -92,13 +104,21 @@ export function GameViewport({ chrome = true, onEngineChange }: GameViewportProp
       if (active) setStatus('ready');
     });
     const unsubscribeZoom = engine.onZoomChange(setZoom);
-    const unsubscribeLocation = engine.onLocationChange(({ location: loc, isTransitioning: tx }) => {
-      setLocationState(loc, tx);
+    const unsubscribeLocation = engine.onLocationChange(
+      ({ location: loc, isTransitioning: tx }) => {
+        setLocationState(loc, tx);
+      },
+    );
+    const unsubscribeDialogue = engine.onDialogueMotion((event) => {
+      useDialogueStore.getState().applyMotion(event);
+      if (event.type === 'approaching') useUiStore.getState().closeSheet();
     });
     return () => {
       active = false;
       unsubscribeZoom();
       unsubscribeLocation();
+      unsubscribeDialogue();
+      useDialogueStore.getState().applyMotion({ type: 'idle' });
     };
   }, [engine, setStatus, setZoom, setLocationState]);
 
@@ -124,7 +144,14 @@ export function GameViewport({ chrome = true, onEngineChange }: GameViewportProp
   const ActiveIcon = activeStyle?.icon;
 
   return (
-    <section className={cx(styles.viewport, !chrome && styles.bare)} aria-label={t.map.label}>
+    <section
+      className={cx(
+        styles.viewport,
+        !chrome && styles.bare,
+        dialoguePhase === 'dialogue' && styles.talking,
+      )}
+      aria-label={t.map.label}
+    >
       <div ref={hostRef} className={styles.host}>
         <Suspense fallback={null}>
           <GameCanvas
@@ -183,6 +210,14 @@ export function GameViewport({ chrome = true, onEngineChange }: GameViewportProp
             </div>
           )}
 
+          <DialogueOverlay engine={engine} />
+          {dialoguePhase === 'dialogue' && (
+            <DialoguePanel
+              onEnd={() => {
+                engine.endDialogue();
+              }}
+            />
+          )}
           {chrome && !activePlace && <p className={styles.hint}>{t.map.hint}</p>}
           {showJoystick && (
             <div className={styles.joystick}>

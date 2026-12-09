@@ -1,3 +1,4 @@
+import type { LocationId } from '@/features/game/world/locations/location-types';
 import type { Localized } from '@/i18n/language';
 
 /**
@@ -21,6 +22,8 @@ export interface Character extends CharacterProfile {
   id: string;
   /** Atlas prefix of the NPC's sprite frames, used for the avatar. */
   sprite: string;
-  /** Whether the player can talk to them yet (`NpcDefinition.kind === 'interactive'`). */
+  /** Whether the player can start a conversation. Every current resident can. */
   canTalk: boolean;
+  /** The place they can be found in. Town residents use `'town'`. */
+  home: LocationId;
 }

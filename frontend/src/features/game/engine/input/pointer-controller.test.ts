@@ -61,4 +61,23 @@ describe('PointerController', () => {
 
     controller.destroy();
   });
+
+  it('reports a resting pointer and clears it when the pointer leaves', () => {
+    const el = document.createElement('div');
+    el.getBoundingClientRect = () => ({ left: 0, top: 0, width: 200, height: 100 }) as DOMRect;
+    const hovers: ({ x: number; y: number } | null)[] = [];
+    const controller = new PointerController(el, {
+      pan: () => undefined,
+      zoomSteps: () => undefined,
+      pinch: () => undefined,
+      currentScale: () => 1,
+      hover: (point) => hovers.push(point),
+    });
+
+    el.dispatchEvent(pointerEvent('pointermove', 30, 40));
+    el.dispatchEvent(new Event('pointerleave'));
+    expect(hovers).toEqual([{ x: 30, y: 40 }, null]);
+
+    controller.destroy();
+  });
 });

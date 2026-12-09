@@ -20,6 +20,7 @@
   "dependencies": {
     "@pixi/react": "^8.0.5",
     "lucide-react": "^1.88.0",
+    "mole-virtual-keyboard": "^0.2.2",
     "pixi.js": "^8.23.0",
     "pretendard": "^1.3.9",
     "react": "^19.3.1",

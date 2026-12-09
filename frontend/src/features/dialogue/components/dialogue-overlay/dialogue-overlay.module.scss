@@ -1,0 +1,76 @@
+@use '@/styles/mixins' as *;
+
+.layer {
+  --bubble: rgb(28 24 48 / 80%);
+
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.name {
+  position: absolute;
+  z-index: 2;
+  padding: 3px 8px;
+  border-radius: 8px;
+  background: var(--bubble);
+  color: #fff;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.3;
+  white-space: nowrap;
+  transform: translate(-50%, -100%);
+  pointer-events: none;
+}
+
+.talk {
+  position: absolute;
+  z-index: 3;
+  pointer-events: auto;
+}
+
+.bubble {
+  position: absolute;
+  z-index: 1;
+  max-width: 156px;
+  margin: 0;
+  padding: 6px 10px;
+  border-radius: 12px;
+  background: var(--bubble);
+  color: #fff;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.3;
+  text-align: center;
+  pointer-events: none;
+
+  &::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    margin-top: -6px;
+    border: 6px solid transparent;
+  }
+}
+
+.bubbleText {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+// Bubble sits to the left of the figure, so the tail points right, toward them.
+.tailRight::after {
+  right: -6px;
+  border-right: 0;
+  border-left-color: var(--bubble);
+}
+
+.tailLeft::after {
+  left: -6px;
+  border-left: 0;
+  border-right-color: var(--bubble);
+}

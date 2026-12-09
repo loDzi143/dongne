@@ -29,6 +29,8 @@ export class InteriorNpc {
   private activity: Activity = 'idle';
   private timeLeft: number;
   private reducedMotion = false;
+  /** Frozen on idle while the hero is walking up or talking. */
+  private dialogueHold = false;
 
   constructor(
     readonly def: InteriorNpcDefinition,
@@ -73,6 +75,26 @@ export class InteriorNpc {
     return this.activity === 'work';
   }
 
+  get direction(): Direction {
+    return this.facing;
+  }
+
+  /** Stops the work cycle and holds an idle pose until the conversation ends. */
+  holdDialogue(): void {
+    this.dialogueHold = true;
+    this.activity = 'idle';
+    this.syncAnimation(0);
+  }
+
+  setFacing(direction: Direction): void {
+    this.facing = direction;
+    this.syncAnimation(0);
+  }
+
+  releaseDialogue(): void {
+    this.dialogueHold = false;
+  }
+
   setReducedMotion(reduced: boolean): void {
     this.reducedMotion = reduced;
     if (reduced && this.activity === 'work') {
@@ -90,6 +112,12 @@ export class InteriorNpc {
   }
 
   update(dt: number): void {
+    if (this.dialogueHold) {
+      this.activity = 'idle';
+      this.syncAnimation(dt);
+      return;
+    }
+
     if (this.reducedMotion) {
       this.syncAnimation(0);
       return;

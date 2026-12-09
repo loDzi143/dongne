@@ -1,5 +1,6 @@
 import { Graphics, type Application } from 'pixi.js';
 
+import type { DialogueAnchors, DialogueMotionEvent } from '@/features/dialogue/dialogue-types';
 import type {
   GameEngineOptions,
   MapDescription,
@@ -12,12 +13,15 @@ import { AmbientWorld } from '@/features/game/world/ambient/ambient-world';
 import { AmbientAssets } from '@/features/game/world/ambient/core/ambient-assets';
 import {
   AMBIENT_CATEGORIES,
+  directionOf,
   REDUCED_MOTION_OFF,
   type AmbientCategory,
+  type Direction,
 } from '@/features/game/world/ambient/core/ambient-types';
 import { crossingAt, isRoad } from '@/features/game/world/ambient/dotori-dong-streets';
 import type { InteriorNpc } from '@/features/game/world/ambient/npcs/interior-npc';
 import type { Npc } from '@/features/game/world/ambient/npcs/npc';
+import { NPC_DEFINITIONS } from '@/features/game/world/ambient/npcs/npc-definitions';
 import { PlaceLabels } from '@/features/game/world/labels/place-labels';
 import { InteriorWorld } from '@/features/game/world/locations/interior-world';
 import {
@@ -34,10 +38,14 @@ import type {
 import { LotGrid } from '@/features/game/world/map/lot-grid';
 import type { MapExit, MapPlace } from '@/features/game/world/map/tiled/map-data';
 import { TiledMapView } from '@/features/game/world/map/tiled/tiled-map-view';
+import { findConversationStandPoint } from '@/features/game/world/player/conversation-stand';
 import { DestinationMarker } from '@/features/game/world/player/destination-marker';
 import { PlayerController } from '@/features/game/world/player/player-controller';
 import { PlayerNavigation } from '@/features/game/world/player/player-navigation';
-import type { InteractionListener, InteractionTarget } from '@/features/game/world/player/player-types';
+import type {
+  InteractionListener,
+  InteractionTarget,
+} from '@/features/game/world/player/player-types';
 import { PlayerView } from '@/features/game/world/player/player-view';
 
 import { Camera } from './camera/camera';
@@ -112,6 +120,21 @@ export class GameEngine {
   private savedTownScale: number | null = null;
   private returnOutsidePoint: Point | null = null;
   private viewportWidth = 0;
+
+  /** Conversation movement. Messages themselves live in the dialogue store. */
+  private dialoguePhase: 'idle' | 'approaching' | 'dialogue' | 'ending' = 'idle';
+  private dialogueNpcId: string | null = null;
+  /**
+   * Place the hero still has to reach before the conversation walk starts.
+   * Null once they are already in the neighbour's location.
+   */
+  private dialogueDestination: LocationId | null = null;
+  private heldNpcId: string | null = null;
+  private hoverNpcId: string | null = null;
+  private selectedNpcId: string | null = null;
+  private readonly dialogueListeners = new Set<(event: DialogueMotionEvent) => void>();
+  private readonly anchorListeners = new Set<(anchors: DialogueAnchors) => void>();
+  private lastAnchorKey = '';
 
   /** Categories switched off by the UI (or reduced motion) before the ambient world loaded. */
   private readonly ambientOff = new Set<AmbientCategory>();
@@ -193,6 +216,9 @@ export class GameEngine {
       click: (point) => {
         this.handleMapClick(point);
       },
+      hover: (point) => {
+        this.hoverNpc(point);
+      },
     });
     this.keyboard = new KeyboardController();
 
@@ -233,6 +259,189 @@ export class GameEngine {
   onLocationChange(listener: LocationListener): () => void {
     this.locationListeners.add(listener);
     return () => this.locationListeners.delete(listener);
+  }
+
+  /**
+   * Walks the hero up to a neighbour and tells listeners when the talk can open.
+   * If the neighbour is in another place, the hero goes there first (into a building,
+   * or back out to the street) and only then walks up to them.
+   */
+  beginDialogue(npcId: string): boolean {
+    if (this.destroyed || this.transition.isActive || !this.player || !this.playerNav) return false;
+    if (this.dialoguePhase !== 'idle') return false;
+
+    const home = this.homeOfNpc(npcId);
+    if (!home) return false;
+    if (home === 'town' && !this.townNpcPresent(npcId)) return false;
+    if (home === this.currentLocation) return this.startDialogueApproach(npcId);
+
+    this.dialogueNpcId = npcId;
+    this.dialoguePhase = 'approaching';
+    this.dialogueDestination = home;
+    this.selectedNpcId = null;
+    this.rememberHold(npcId);
+    if (!this.travelTowardDialogue()) {
+      this.releaseHeldNpc();
+      this.dialogueNpcId = null;
+      this.dialoguePhase = 'idle';
+      this.dialogueDestination = null;
+      return false;
+    }
+
+    this.followPlayer = true;
+    this.emitDialogue({ type: 'approaching', npcId });
+    this.publishAnchors();
+    return true;
+  }
+
+  /** Where a neighbour can be found. Unknown ids cannot be talked to. */
+  private homeOfNpc(npcId: string): LocationId | null {
+    for (const interior of INTERIORS_BY_ID.values()) {
+      if (interior.npcs.some((npc) => npc.id === npcId)) return interior.id;
+    }
+    if (NPC_DEFINITIONS.some((npc) => npc.id === npcId)) return 'town';
+    return null;
+  }
+
+  private townNpcPresent(npcId: string): boolean {
+    return this.ambient?.npcs.npcs.some((npc) => npc.id === npcId && npc.present) ?? false;
+  }
+
+  /**
+   * Freezes the neighbour if their actor already exists. An interior that has not been
+   * visited yet is held once the hero arrives and the scene is created.
+   */
+  private rememberHold(npcId: string): void {
+    this.forNpc(npcId, (npc) => {
+      npc.holdDialogue();
+      this.heldNpcId = npcId;
+    });
+  }
+
+  /** Starts the last walk, from the hero's current spot to a stand point beside the neighbour. */
+  private startDialogueApproach(npcId: string, continuing = false): boolean {
+    const spot = this.prepareDialogueApproach(npcId);
+    if (!spot || !this.player) {
+      this.releaseHeldNpc();
+      if (!continuing) {
+        this.dialogueNpcId = null;
+        this.dialoguePhase = 'idle';
+      }
+      return false;
+    }
+
+    this.dialogueNpcId = npcId;
+    this.dialoguePhase = 'approaching';
+    const started = this.player.moveToPoint(spot.approach, {
+      kind: 'npc',
+      npcId,
+      position: spot.npcPos,
+    });
+    if (!started) {
+      this.releaseHeldNpc();
+      if (!continuing) {
+        this.dialogueNpcId = null;
+        this.dialoguePhase = 'idle';
+      }
+      return false;
+    }
+
+    this.followPlayer = true;
+    this.selectedNpcId = null;
+    // Arrival in the same call already opened the talk and stopped the walk.
+    if (!continuing && this.player.isAutoMoving) this.emitDialogue({ type: 'approaching', npcId });
+    this.publishAnchors();
+    return true;
+  }
+
+  /**
+   * One leg of a cross-location talk: leave the current interior, or enter the
+   * neighbour's building from the street. The next leg starts when the transition ends.
+   */
+  private travelTowardDialogue(): boolean {
+    const destination = this.dialogueDestination;
+    if (!destination || destination === this.currentLocation) return false;
+
+    if (this.currentLocation !== 'town') {
+      const exit = this.getActiveInteriorScene()?.map.exits[0];
+      if (!exit) return false;
+      return this.approachAndExit(exit);
+    }
+
+    const interior = INTERIORS_BY_PLACE_ID.get(destination);
+    const place = this.map.places.find((candidate) => candidate.id === destination);
+    if (!interior || !place) return false;
+    return this.approachAndEnterPlace(place, interior);
+  }
+
+  /** After a doorway fade, either walk up to the neighbour or take the next doorway. */
+  private continueDialogueTravel(): void {
+    const destination = this.dialogueDestination;
+    const npcId = this.dialogueNpcId;
+    if (!destination || !npcId || this.dialoguePhase !== 'approaching') return;
+    if (this.currentLocation === destination) {
+      this.dialogueDestination = null;
+      if (!this.startDialogueApproach(npcId, true)) this.cancelDialogueApproach();
+      return;
+    }
+    if (!this.travelTowardDialogue()) this.cancelDialogueApproach();
+  }
+
+  /**
+   * Freezes the neighbour and picks a stand point. Holds them even when the point is missing,
+   * so the caller can release on failure.
+   */
+  private prepareDialogueApproach(npcId: string): { approach: Point; npcPos: Point } | null {
+    if (!this.player || !this.playerNav) return null;
+    const nav = this.playerNav;
+    const from = this.player.position;
+
+    if (this.currentLocation === 'town') {
+      const npc = this.ambient?.npcs.npcs.find(
+        (candidate) => candidate.id === npcId && candidate.present,
+      );
+      if (!npc) return null;
+      npc.holdDialogue();
+      this.heldNpcId = npc.id;
+      const npcPos = { x: npc.pos.x, y: npc.pos.y };
+      const approach = findConversationStandPoint(nav, npcPos, from);
+      return approach ? { approach, npcPos } : null;
+    }
+
+    const npc = this.getActiveInteriorScene()?.life.npcs.find((candidate) => candidate.id === npcId);
+    if (!npc) return null;
+    npc.holdDialogue();
+    this.heldNpcId = npc.id;
+    const npcPos = { x: npc.pos.x, y: npc.pos.y };
+    const point = nav.clampPointInsideWalkableCell(npc.approach);
+    if (!point || !nav.findPath(from, point)) return null;
+    return { approach: point, npcPos };
+  }
+
+  /** Closes the current talk and lets the neighbour move again. The hero stays put. */
+  endDialogue(): void {
+    if (this.dialoguePhase !== 'dialogue') return;
+    const npcId = this.dialogueNpcId ?? '';
+    this.dialoguePhase = 'ending';
+    this.emitDialogue({ type: 'end', npcId });
+    this.releaseHeldNpc();
+    this.player?.setLocked(false);
+    this.dialogueNpcId = null;
+    this.dialoguePhase = 'idle';
+    this.emitDialogue({ type: 'idle' });
+    this.publishAnchors();
+  }
+
+  onDialogueMotion(listener: (event: DialogueMotionEvent) => void): () => void {
+    this.dialogueListeners.add(listener);
+    return () => this.dialogueListeners.delete(listener);
+  }
+
+  /** Screen positions of the hero, the partner and the neighbour under the cursor. */
+  onDialogueAnchors(listener: (anchors: DialogueAnchors) => void): () => void {
+    this.anchorListeners.add(listener);
+    listener(this.collectAnchors());
+    return () => this.anchorListeners.delete(listener);
   }
 
   /** Notifies when the player reaches an interactive NPC, building entrance or interior exit. */
@@ -293,6 +502,7 @@ export class GameEngine {
    * straight away; otherwise walks to the doorway first if far from it.
    */
   exitInterior(options: { immediate?: boolean } = {}): boolean {
+    this.haltDialogue();
     if (this.destroyed || this.transition.isActive || !this.player || !this.playerNav) {
       return false;
     }
@@ -415,6 +625,11 @@ export class GameEngine {
     this.ambientAssets?.destroy();
     this.ambientAssets = null;
     if (this.options.debug) delete (window as { dongne?: unknown }).dongne;
+    this.haltDialogue();
+    delete this.app.canvas.dataset.pointer;
+    this.app.canvas.style.cursor = '';
+    this.dialogueListeners.clear();
+    this.anchorListeners.clear();
     this.keyboard.destroy();
     this.input.destroy();
     this.resizer.destroy();
@@ -552,27 +767,44 @@ export class GameEngine {
       return;
     }
 
-    if (target.kind === 'npc' && this.currentLocation !== 'town') {
-      const interiorNpc = this.getActiveInteriorScene()?.life.npcs.find(
-        (npc) => npc.id === target.npcId,
-      );
-      interiorNpc?.greetPlayer();
+    if (target.kind === 'npc') {
+      if (this.dialoguePhase === 'approaching' && target.npcId === this.dialogueNpcId) {
+        this.faceDialoguePair(target.npcId);
+        this.player?.setLocked(true);
+        this.dialoguePhase = 'dialogue';
+        this.emitDialogue({ type: 'dialogue', npcId: target.npcId });
+        this.publishAnchors();
+        return;
+      }
+      if (this.currentLocation !== 'town') {
+        this.getActiveInteriorScene()
+          ?.life.npcs.find((npc) => npc.id === target.npcId)
+          ?.greetPlayer();
+      }
     }
   }
 
   private handleMapClick(screenPoint: Point): void {
     if (!this.player || !this.playerNav || this.transition.isActive) return;
+    if (this.dialoguePhase === 'dialogue' || this.dialoguePhase === 'ending') return;
     const worldPoint = this.camera.screenToWorld(screenPoint);
 
     if (this.currentLocation === 'town') {
       const npc = this.findNpcAt(worldPoint);
       if (npc) {
-        this.walkToNpc(npc);
+        if (this.dialoguePhase === 'idle') {
+          this.selectedNpcId = this.selectedNpcId === npc.id ? null : npc.id;
+        }
+        this.publishAnchors();
         return;
       }
 
+      this.selectedNpcId = null;
       const place = this.findPlaceAt(worldPoint);
       if (place) {
+        if (this.dialoguePhase === 'approaching' && this.dialogueDestination !== place.id) {
+          this.cancelDialogueApproach();
+        }
         this.enterPlace(place.id);
         return;
       }
@@ -586,12 +818,20 @@ export class GameEngine {
 
     const interiorNpc = this.findInteriorNpcAt(scene, worldPoint);
     if (interiorNpc) {
-      this.walkToInteriorNpc(interiorNpc);
+      if (this.dialoguePhase === 'idle') {
+        this.selectedNpcId = this.selectedNpcId === interiorNpc.id ? null : interiorNpc.id;
+      }
+      this.publishAnchors();
       return;
     }
 
+    this.selectedNpcId = null;
+
     const exit = this.findExitAt(scene, worldPoint);
     if (exit) {
+      if (this.dialoguePhase === 'approaching' && this.dialogueDestination === null) {
+        this.cancelDialogueApproach();
+      }
       this.approachAndExit(exit);
       return;
     }
@@ -734,7 +974,10 @@ export class GameEngine {
     return started;
   }
 
-  private resolveApproachPoint(point: Point, nav: PlayerNavigation | null = this.playerNav): Point | null {
+  private resolveApproachPoint(
+    point: Point,
+    nav: PlayerNavigation | null = this.playerNav,
+  ): Point | null {
     if (!nav) return null;
     const direct = nav.clampPointInsideWalkableCell(point);
     if (direct) return direct;
@@ -743,6 +986,8 @@ export class GameEngine {
   }
 
   private beginEnterInterior(interior: InteriorDefinition, place: MapPlace): void {
+    // A talk that is walking into this building continues on the other side of the door.
+    if (!this.dialogueDestination) this.haltDialogue();
     if (!this.player || !this.playerView || !this.townNav || this.transition.isActive) return;
 
     this.player.setLocked(true);
@@ -762,7 +1007,13 @@ export class GameEngine {
       },
       onSwitch: async () => {
         const scene = await scenePromise;
-        if (!scene || this.destroyed || !this.player || !this.playerView || !this.destinationMarker) {
+        if (
+          !scene ||
+          this.destroyed ||
+          !this.player ||
+          !this.playerView ||
+          !this.destinationMarker
+        ) {
           this.playerView?.setTransitionVisual(0, 1);
           return;
         }
@@ -773,6 +1024,7 @@ export class GameEngine {
         this.playerView?.setTransitionVisual(0, 1);
         this.player.setLocked(false);
         this.emitLocationChange();
+        this.continueDialogueTravel();
       },
     });
 
@@ -803,6 +1055,7 @@ export class GameEngine {
         this.playerView?.setTransitionVisual(0, 1);
         this.player.setLocked(false);
         this.emitLocationChange();
+        this.continueDialogueTravel();
       },
     });
 
@@ -892,12 +1145,19 @@ export class GameEngine {
 
     this.currentLocation = scene.def.id;
     this.playerNav = scene.nav;
+    this.selectedNpcId = null;
+    this.hoverNpcId = null;
+    delete this.app.canvas.dataset.pointer;
+    this.app.canvas.style.cursor = '';
 
     const spawnSpec = scene.map.spawns[0];
     const spawnPoint =
       (spawnSpec ? this.resolveApproachPoint(spawnSpec.position, scene.nav) : null) ??
       scene.nav.cellToWorld(
-        scene.nav.findNearestWalkableCell({ col: Math.floor(scene.def.world.cols / 2), row: scene.def.world.rows - 3 }) ?? {
+        scene.nav.findNearestWalkableCell({
+          col: Math.floor(scene.def.world.cols / 2),
+          row: scene.def.world.rows - 3,
+        }) ?? {
           col: 1,
           row: 1,
         },
@@ -937,6 +1197,10 @@ export class GameEngine {
 
     this.currentLocation = 'town';
     this.playerNav = this.townNav;
+    this.selectedNpcId = null;
+    this.hoverNpcId = null;
+    delete this.app.canvas.dataset.pointer;
+    this.app.canvas.style.cursor = '';
 
     const outsideSpawn =
       this.returnOutsidePoint ??
@@ -1033,6 +1297,7 @@ export class GameEngine {
           this.followPlayer = true;
         }
         this.player.update(dt);
+        this.checkDialogueApproach();
       }
 
       const snapshot = this.player.snapshot();
@@ -1064,9 +1329,186 @@ export class GameEngine {
       }
     }
 
+    this.publishAnchors();
     if (!this.dirty) return;
     this.present();
   };
+
+  private hoverNpc(screenPoint: Point | null): void {
+    if (!screenPoint || this.destroyed || !this.playerNav) {
+      this.setHoverNpc(null);
+      this.setMapCursor(false);
+      return;
+    }
+    const worldPoint = this.camera.screenToWorld(screenPoint);
+    const scene = this.currentLocation === 'town' ? null : this.getActiveInteriorScene();
+    const id =
+      this.currentLocation === 'town'
+        ? (this.findNpcAt(worldPoint)?.id ?? null)
+        : scene
+          ? (this.findInteriorNpcAt(scene, worldPoint)?.id ?? null)
+          : null;
+    this.setHoverNpc(id);
+    this.setMapCursor(id !== null || this.isPointerTarget(worldPoint, scene));
+  }
+
+  /** Enterable buildings on the street, and the doorway that leads back outside. */
+  private isPointerTarget(worldPoint: Point, scene: InteriorScene | null): boolean {
+    if (this.currentLocation === 'town') {
+      const place = this.findPlaceAt(worldPoint);
+      return place !== null && INTERIORS_BY_PLACE_ID.has(place.id);
+    }
+    return scene !== null && this.findExitAt(scene, worldPoint) !== null;
+  }
+
+  private setMapCursor(pointer: boolean): void {
+    if (this.destroyed) return;
+    if ((this.app.canvas.dataset.pointer === 'true') === pointer) return;
+    if (pointer) this.app.canvas.dataset.pointer = 'true';
+    else delete this.app.canvas.dataset.pointer;
+  }
+
+  private setHoverNpc(id: string | null): void {
+    if (this.hoverNpcId === id) return;
+    this.hoverNpcId = id;
+    this.publishAnchors();
+  }
+
+  private checkDialogueApproach(): void {
+    if (this.dialoguePhase !== 'approaching' || !this.player) return;
+    // Arrival at a door starts the fade inside this same update, after the path is cleared.
+    if (this.transition.isActive) return;
+    const pending = this.player.snapshot().pendingTarget;
+    if (this.dialogueDestination) {
+      const towardDoor =
+        this.player.isAutoMoving &&
+        ((pending?.kind === 'place' && pending.place.id === this.dialogueDestination) ||
+          (pending?.kind === 'exit' && this.currentLocation !== this.dialogueDestination));
+      if (!towardDoor) this.cancelDialogueApproach();
+      return;
+    }
+    const tracking =
+      this.player.isAutoMoving && pending?.kind === 'npc' && pending.npcId === this.dialogueNpcId;
+    if (!tracking) this.cancelDialogueApproach();
+  }
+
+  private cancelDialogueApproach(): void {
+    if (this.dialoguePhase !== 'approaching') return;
+    const npcId = this.dialogueNpcId ?? '';
+    this.releaseHeldNpc();
+    this.dialogueNpcId = null;
+    this.dialogueDestination = null;
+    this.dialoguePhase = 'idle';
+    this.emitDialogue({ type: 'cancel', npcId });
+    this.emitDialogue({ type: 'idle' });
+    this.publishAnchors();
+  }
+
+  /** Ends a talk or an approach before a doorway transition takes the hero away. */
+  private haltDialogue(): void {
+    if (this.dialoguePhase === 'dialogue') this.endDialogue();
+    else if (this.dialoguePhase === 'approaching') this.cancelDialogueApproach();
+  }
+
+  private releaseHeldNpc(): void {
+    const id = this.heldNpcId;
+    this.heldNpcId = null;
+    if (!id) return;
+    this.forNpc(id, (npc) => {
+      npc.releaseDialogue();
+    });
+  }
+
+  private faceDialoguePair(npcId: string): void {
+    const player = this.player;
+    const npcPos = this.npcFeet(npcId);
+    if (!player || !npcPos) return;
+    const playerPos = player.position;
+    player.setFacing(directionOf(npcPos.x - playerPos.x, npcPos.y - playerPos.y, player.direction));
+    this.forNpc(npcId, (npc) => {
+      npc.setFacing(directionOf(playerPos.x - npcPos.x, playerPos.y - npcPos.y, npc.direction));
+    });
+    this.playerView?.sync(player.snapshot(), 0, player.moveSpeed);
+  }
+
+  private forNpc(
+    id: string,
+    fn: (npc: {
+      direction: Direction;
+      holdDialogue(): void;
+      setFacing(direction: Direction): void;
+      releaseDialogue(): void;
+    }) => void,
+  ): void {
+    const town = this.ambient?.npcs.npcs.find((npc) => npc.id === id);
+    if (town) fn(town);
+    for (const scene of this.interiorScenes.values()) {
+      const interior = scene.life.npcs.find((npc) => npc.id === id);
+      if (interior) fn(interior);
+    }
+  }
+
+  private npcFeet(id: string): Point | null {
+    if (this.currentLocation === 'town') {
+      const npc = this.ambient?.npcs.npcs.find(
+        (candidate) => candidate.id === id && candidate.present,
+      );
+      return npc ? { x: npc.pos.x, y: npc.pos.y } : null;
+    }
+    const npc = this.getActiveInteriorScene()?.life.npcs.find((candidate) => candidate.id === id);
+    return npc ? { x: npc.pos.x, y: npc.pos.y } : null;
+  }
+
+  private worldToScreen(point: Point): Point {
+    const transform = this.camera.getTransform();
+    return {
+      x: Math.round(point.x * transform.scale + transform.x),
+      y: Math.round(point.y * transform.scale + transform.y),
+    };
+  }
+
+  private collectAnchors(): DialogueAnchors {
+    const screenOf = (id: string | null): DialogueAnchors['hover'] => {
+      if (!id) return null;
+      const feet = this.npcFeet(id);
+      if (!feet) return null;
+      return { id, ...this.worldToScreen(feet) };
+    };
+    const talking = this.dialoguePhase === 'dialogue';
+    const playerPos = this.player?.position;
+    return {
+      scale: this.camera.scale,
+      hover: screenOf(this.hoverNpcId),
+      selected: screenOf(this.selectedNpcId),
+      player: talking && playerPos ? { id: 'player', ...this.worldToScreen(playerPos) } : null,
+      partner: talking ? screenOf(this.dialogueNpcId) : null,
+    };
+  }
+
+  private publishAnchors(): void {
+    if (this.anchorListeners.size === 0) return;
+    const anchors = this.collectAnchors();
+    const key = [
+      anchors.scale.toFixed(3),
+      anchors.hover
+        ? `${anchors.hover.id}:${String(anchors.hover.x)},${String(anchors.hover.y)}`
+        : '',
+      anchors.selected
+        ? `${anchors.selected.id}:${String(anchors.selected.x)},${String(anchors.selected.y)}`
+        : '',
+      anchors.player ? `${String(anchors.player.x)},${String(anchors.player.y)}` : '',
+      anchors.partner
+        ? `${anchors.partner.id}:${String(anchors.partner.x)},${String(anchors.partner.y)}`
+        : '',
+    ].join('|');
+    if (key === this.lastAnchorKey) return;
+    this.lastAnchorKey = key;
+    for (const listener of this.anchorListeners) listener(anchors);
+  }
+
+  private emitDialogue(event: DialogueMotionEvent): void {
+    for (const listener of this.dialogueListeners) listener(event);
+  }
 
   private checkInteriorExitTrigger(pos: Point): void {
     const interior = this.getActiveInteriorScene();
